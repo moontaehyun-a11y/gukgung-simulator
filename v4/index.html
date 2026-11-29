@@ -2882,16 +2882,25 @@ renderHits();
     const memoLines = memo ? wrap(meas, memo, W - PAD * 2 - 16) : ['(오늘 노트 없음)'];
     fitSheet(); const rows = S.sheet.filter(r => r.some(Boolean)), st = sheetStats(S.sheet);
     const panelH = 300, sheetH = 34 + Math.max(1, rows.length) * 30 + 10, memoH = 40 + memoLines.length * 22 + 12;
-    const H = 92 + panelH + 40 + sheetH + 20 + memoH + 40;
+    const H = 92 + 34 + panelH + 40 + sheetH + 20 + memoH + 40;
     const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.scale(2, 2);
     g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, W, H);
     // 머리
     g.fillStyle = '#c62828'; g.font = '900 26px sans-serif'; g.textBaseline = 'top'; g.fillText('반구제기', PAD, 16);
     g.fillStyle = '#2b2620'; g.font = '800 17px sans-serif'; g.fillText(`${dt.getFullYear()}. ${dt.getMonth() + 1}. ${dt.getDate()} (${'일월화수목금토'[dt.getDay()]})`, PAD + 122, 22);
-    const wx = S.wx ? ($('wxCard').innerText || '').replace(/\s+/g, ' ').trim() : '날씨 정보 없음';
-    g.font = '13px sans-serif'; g.fillStyle = '#6b6258'; wrap(g, `${S.wx && S.wx.range ? S.wx.range + ' · ' : ''}${wx}`, W - PAD * 2).slice(0, 2).forEach((l, i) => g.fillText(l, PAD, 52 + i * 17));
+    const L = S.wx, wx = L ? `${L.range ? L.range + ' · ' : ''}${(L.time || '').slice(11, 16)} 날씨 · ${DIR16n(L.dir)}풍 ${fmt(L.v)} m/s${L.gust != null ? ` (돌풍 ${fmt(L.gust)})` : ''} · 활터 기준 ${S.w.x < 0 ? '맞바람' : '순바람'} ${fmt(Math.abs(S.w.x))} · ${S.w.z > 0 ? '좌' : '우'}측풍 ${fmt(Math.abs(S.w.z))} m/s` : '날씨 스캔 전 (직접 맞춘 바람)';
+    g.font = '13px sans-serif'; g.fillStyle = '#6b6258'; wrap(g, wx, W - PAD * 2).slice(0, 2).forEach((l, i) => g.fillText(l, PAD, 52 + i * 17));
     // 두 그림: 선찰지형 바람 | 오늘의 표
-    const pw = (W - PAD * 2 - 12) / 2, py = 92;
+    // 기압 상태 · 공기밀도 (그날 표에 반영된 값)
+    { const pe = excess(S.pressure), d = S.pressure - REF(), pst = pe > 0 ? ['고기압', '#c62828'] : pe < 0 ? ['저기압', '#1e5bb8'] : ['평기압', '#6f7f5f'];
+      const r = rhoPct(), rk = !S.rho ? null : r >= 1 ? ['높음', '#c62828'] : r <= -1 ? ['낮음', '#1e5bb8'] : ['보통', '#6f7f5f'];
+      const pills = [[`${pst[0]} ${Math.round(S.pressure)} hPa${S.pRef ? ` (주변보다 ${d >= 0 ? '+' : ''}${d.toFixed(1)})` : ''}`, pst[1]],
+        [rk ? `공기밀도 ${rk[0]} ${r >= 0 ? '+' : ''}${r.toFixed(1)}%${S.rho ? ` (${S.rho.toFixed(3)} kg/m³)` : ''}` : '공기밀도 정보 없음', rk ? rk[1] : '#8a8178']];
+      if (S.tempC != null && S.wx) pills.push([`기온 ${S.tempC}°C`, '#8a6a3a']);
+      let x = PAD; g.font = '800 13px sans-serif'; g.textBaseline = 'middle';
+      pills.forEach(([t, col]) => { const tw = g.measureText(t).width + 18; if (x + tw > W - PAD) return; g.fillStyle = col; g.beginPath(); g.roundRect ? g.roundRect(x, 90, tw, 24, 12) : g.rect(x, 90, tw, 24); g.fill(); g.fillStyle = '#fff'; g.fillText(t, x + 9, 102.5); x += tw + 6; });
+      g.textBaseline = 'top'; }
+    const pw = (W - PAD * 2 - 12) / 2, py = 92 + 34;
     const box = (x, title) => { g.fillStyle = '#fff'; g.strokeStyle = '#ddd3c4'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(x, py, pw, panelH + 28, 10) : g.rect(x, py, pw, panelH + 28); g.fill(); g.stroke(); g.fillStyle = '#c62828'; g.font = '800 14px sans-serif'; g.fillText(title, x + 10, py + 8); };
     box(PAD, '선찰지형 바람'); box(PAD + pw + 12, '후찰풍세 · 오늘의 표');
     try { const ti = window.terrainImage && window.terrainImage(Math.round(pw - 12), panelH - 8); if (ti) g.drawImage(ti, PAD + 6, py + 30, pw - 12, panelH - 8); } catch (e) {}
