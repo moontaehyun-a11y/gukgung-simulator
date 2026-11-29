@@ -2488,14 +2488,21 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   const slideClose = () => { const vt = $('vTer'); vt.classList.add('off'); setTimeout(() => { close(); vt.classList.remove('off'); }, 280); };
   let tsw = null;
   $('vTer').addEventListener('pointerdown', e => {
+    if (tsw && tsw.id !== e.pointerId) { tsw = null; return; }   /* 두 번째 손가락(확대)이면 넘기기 취소 */
     tsw = null; if (!$('vTerLib').hidden || !$('vTerIntro').hidden || !$('vTerAsk').hidden) return;
-    if (e.target === cv) { const r = cv.getBoundingClientRect(); if (e.clientX < r.right - 28) return; tsw = { x: e.clientX, y: e.clientY, t: Date.now(), edge: true }; e.stopImmediatePropagation(); return; }
+    if (e.target === cv) {
+      const r = cv.getBoundingClientRect();
+      if (e.clientX >= r.right - 28) { tsw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), edge: true }; e.stopImmediatePropagation(); return; }
+      // 배치도 위: 놓기 도구를 고르지 않았고, 지형지물이 아닌 빈 곳이고, 확대 안 한 상태면 옆으로 밀어 넘기기
+      if (!tool && ZM.k === 1 && view && hitTest(view.ix(e.clientX - r.left), view.iy(e.clientY - r.top)) < 0) tsw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
+      return;
+    }
     if (e.target.closest('button,input,label,.veil')) return;
-    tsw = { x: e.clientX, y: e.clientY, t: Date.now() };
+    tsw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now() };
   }, true);
   $('vTer').addEventListener('pointermove', e => { if (tsw && tsw.edge) e.stopImmediatePropagation(); }, true);
   $('vTer').addEventListener('pointerup', e => {
-    const q = tsw; tsw = null; if (!q) return; if (q.edge) e.stopImmediatePropagation();
+    const q = tsw; if (!q || q.id !== e.pointerId) return; tsw = null; if (q.edge) e.stopImmediatePropagation();
     const dx = e.clientX - q.x, dy = e.clientY - q.y;
     if (dx < -60 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - q.t < 700) slideClose();
   }, true);
