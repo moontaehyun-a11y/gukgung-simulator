@@ -580,7 +580,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 </div>
 <div class="veil" id="vTerAsk" hidden>
   <div class="sheet" style="max-width:360px">
-    <h2>이곳 지형이 저장되어 있습니다. 불러올까요?</h2>
+    <h2 id="taTitle">이곳 지형이 저장되어 있습니다. 불러올까요?</h2>
     <p class="hint" id="taVal" style="margin:4px 0 10px;font-weight:700;color:var(--ink)"></p>
     <div class="row"><button class="btn red grow" id="taYes">불러오기</button><button class="btn grow" id="taNo">아니요</button></div>
   </div>
@@ -2579,15 +2579,16 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
     return c;
   };
   // 날씨 스캔 뒤: 이 자리(1.5 km 안)나 같은 활터 이름으로 저장한 지형이 있으면 불러올지 묻는다
-  window.askTerrain = next => {
-    const s0 = site(), p0 = s0.lat != null ? s0 : window.__pos, L0 = libAll();
+  window.askTerrain = (next, opt = {}) => {
+    const s0 = site(), p0 = opt.pos || (s0.lat != null ? s0 : window.__pos), L0 = libAll();
     let best = null, bd = 1e9;
-    L0.forEach(e => { let d = 1e9; if (p0 && e.lat != null) d = km({ lat: p0.lat, lon: p0.lon }, e); if (d > 1.5 && e.name === s0.name) d = 1.4; if (d <= 1.5 && d < bd) { bd = d; best = e; } });
+    L0.forEach(e => { let d = 1e9; if (p0 && e.lat != null) d = km({ lat: p0.lat, lon: p0.lon }, e); if (!opt.pos && d > 1.5 && e.name === s0.name) d = 1.4; if (d <= 1.5 && d < bd) { bd = d; best = e; } });
     const cur = loadAll()[s0.key];
-    if (!best || (cur && sameF(cur.features, best.features))) { next(); return; }
+    if (!best || (cur && sameF(cur.features, best.features))) { next(false); return; }
+    $('taTitle').textContent = opt.title || '이곳 지형이 저장되어 있습니다. 불러올까요?';
     $('taVal').innerHTML = `📍 ${esc(best.name)} · ${typeCount(best.features) || '지형지물 없음'} · ${dstr(best.t)} 저장${cur && cur.features && cur.features.length ? '<br><small style="font-weight:500;color:var(--ink2)">불러오면 지금 놓인 지형지물은 이 배치로 바뀝니다.</small>' : ''}`;
     clearTimeout(toast.t); $('toast').classList.remove('on'); $('vTerAsk').hidden = false;
-    const done = load => { $('vTerAsk').hidden = true; if (load) applyLib(best); setTimeout(next, load ? 900 : 200); };
+    const done = load => { $('vTerAsk').hidden = true; if (load) applyLib(best); setTimeout(() => next(true, load), load ? 900 : 200); };
     $('taYes').onclick = () => done(true); $('taNo').onclick = () => done(false);
   };
   const close = () => { run = false; $('vTer').hidden = true; setTimeout(() => { if (curPage === 0 && window.showMotto) window.showMotto('후찰풍세'); }, 150); setTimeout(() => window.tutAfterTer && window.tutAfterTer(), 0);
@@ -2783,7 +2784,19 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   window.afterIntro(() => {
     if ($('vTer').hidden) return;
     window.showMotto && window.showMotto('선찰지형', true);
-    const D0 = loadAll()[site().key]; if (!(D0 && D0.features && D0.features.length)) $('vTerIntro').hidden = false;   // 아직 그린 게 없으면 그릴지 묻는다
+    const D0 = loadAll()[site().key], empty = !(D0 && D0.features && D0.features.length);
+    if (empty) $('vTerIntro').hidden = false;   // 아직 그린 게 없으면 그릴지 묻는다
+    // 저장해 둔 활터 지형이 있으면: 지금 위치를 읽어 그 활터(1.5 km 안)에 있으면 불러올지 묻는다
+    if (libAll().some(e => e.lat != null) && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => {
+      const pos = { lat: p.coords.latitude, lon: p.coords.longitude };
+      if ($('vTer').hidden || !$('vTerAsk').hidden || !$('vTerLib').hidden) return;
+      const wasIntro = !$('vTerIntro').hidden;
+      window.askTerrain((asked, loaded) => {
+        if (!asked) return;   // 근처에 저장된 지형이 없거나 이미 같은 배치
+        const D1 = loadAll()[site().key]; if (!loaded && wasIntro && !(D1 && D1.features && D1.features.length)) $('vTerIntro').hidden = false;
+      }, { pos, title: '이미 저장된 지형 정보가 있습니다. 불러올까요?' });
+      if (!$('vTerAsk').hidden) $('vTerIntro').hidden = true;   // 불러오기 질문이 떴으면 그리기 선택창은 잠시 접는다
+    }, () => {}, { enableHighAccuracy: false, timeout: 9000, maximumAge: 600000 });
   }, 60);
   $('tiSet').onclick = () => { $('vTerIntro').hidden = true; window.__terIdle && window.__terIdle(); };
   $('tiSkip').onclick = () => { $('vTerIntro').hidden = true; close(); };
