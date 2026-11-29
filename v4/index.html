@@ -1610,7 +1610,7 @@ function path3(hit, apex, bend){
   return pts;
 }
 // 3D 지형지물: 지형 창에 놓은 나무·장애물·높은 지형·낮은 지형을 같은 자리에 세운다 (3D x = 사대에서 거리, z = 오른쪽)
-function terrain3(f){
+function terrain3(f, feats){
   const M = c => new THREE.MeshLambertMaterial({ color: c }), g = new THREE.Group(), r = f.r || 5, h = f.h || 5;
   if (f.type === 'forest') {   // 나무: 크기만큼 여러 그루
     const n = clamp(Math.round(r / 3), 1, 9), crownR = Math.min(4, Math.max(1.6, h * 0.28));
@@ -1620,11 +1620,11 @@ function terrain3(f){
       const crown = new THREE.Mesh(new THREE.ConeGeometry(crownR, hh * 0.75, 8), M(0x2f6e3a)); crown.position.set(tx, hh * 0.6, tz); crown.castShadow = true; g.add(crown);
     }
   } else if (f.type === 'building') {   // 장애물: 긴 쪽 2r × 짧은 쪽 1.4r × 높이 h, 지형 창에서 돌린 각도 그대로
-    const box = new THREE.Mesh(new THREE.BoxGeometry(2 * r, h, 1.4 * r), M(0x8a8178)); box.position.y = h / 2; box.castShadow = true; box.receiveShadow = true; g.add(box);
+    const box = new THREE.Mesh(new THREE.BoxGeometry(2 * r, h, Math.max(0.3, 2 * r * WALLT)), M(0x8a8178)); box.position.y = h / 2; box.castShadow = true; box.receiveShadow = true; g.add(box);
     g.rotation.y = -((f.a || 0) * Math.PI / 180 + Math.PI / 2);
   } else if (f.type === 'hill' || f.type === 'pit') { return null;   // 땅 모양(groundShape)으로 솟고 꺼진다
   } else return null;
-  g.position.set(f.y, 0, f.x);
+  g.position.set(f.y, feats ? groundH(f.x, f.y, feats) : 0, f.x);   // 높은·낮은 지형 위면 그 땅 높이에
   return g;
 }
 // 땅 높이: 높은 지형은 솟고, 낮은 지형은 꺼진다. 겹치면 더 높은/더 깊은 쪽을 따라 하나의 높은·낮은 지대로 이어진다
@@ -1689,7 +1689,7 @@ function update3d(){
   // 지형지물 (지형 창에서 놓은 것)
   const TF3 = window.terrainFeatures ? window.terrainFeatures() : [];
   groundShape(T, TF3);
-  TF3.forEach(f => { const o = terrain3(f); if (o) dyn.add(o); });
+  TF3.forEach(f => { const o = terrain3(f, TF3); if (o) dyn.add(o); });
   // 하늘의 바람 화살표 + 이름표
   if (sp > 0.05) {
     const col = windColor3(sp);
@@ -2109,7 +2109,7 @@ $('testBtn').onclick = () => window.startTest && window.startTest();
   // 지형지물: 나무(바람이 일부 새어 나감), 장애물(건물·담처럼 바람을 막음, 각도 돌리기), 높은 지형(높이 맞춤), 낮은 지형(깊이 맞춤)
   const TYPES = {
     forest: { name: '나무', ic: '🌳', r: 5, h: 12 },
-    building: { name: '장애물', ic: '🧱', r: 5, h: 6 },
+    building: { name: '벽', ic: '🧱', r: 5, h: 3 },   // 담·벽: 길이 2r, 두께 얇게, 그으면 이어진 벽
     hill: { name: '높은 지형', ic: '⛰️', r: 15, h: 5 },   // 둔덕·언덕·산: 크기와 높이를 따로 맞춘다
     pit: { name: '낮은 지형', ic: '🕳️', r: 15, h: 3 }   // 꺼진 땅·웅덩이 터: 크기와 깊이(h)를 맞춘다
   };
@@ -2117,7 +2117,16 @@ $('testBtn').onclick = () => window.startTest && window.startTest();
     Object.values(a).forEach(d => { d.features = (d.features || []).map(f => f.type === 'wall' ? { ...f, type: 'building' } : f).filter(f => TYPES[f.type]); });   // 예전 종류 정리 (담 → 장애물, 언덕·골짜기·물은 뺌)
     return a; };
   const saveAll = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
-  const site = () => {   // 지금 활터: 저장된 활터 → 마지막 날씨 스캔 자리
+  // 날씨를 읽으면 활터 자리(key)가 바뀐다: 새 자리에 그린 게 없으면 방금까지 그리던 지형지물을 그대로 가져간다 (사라지지 않게)
+  let curKey = null; try { curKey = localStorage.getItem('gukgung4-terrainCur'); } catch (e) {}
+  const site = () => { const r = siteRaw();
+    if (r.key !== curKey) {
+      const a = loadAll(), from = curKey && a[curKey], to = a[r.key];
+      if (from && from.features && from.features.length && !(to && to.features && to.features.length)) { a[r.key] = { features: JSON.parse(JSON.stringify(from.features)), elev: null, libName: from.libName }; saveAll(a); REV++; }
+      curKey = r.key; try { localStorage.setItem('gukgung4-terrainCur', curKey); } catch (e) {}
+    }
+    return r; };
+  const siteRaw = () => {   // 지금 활터: 저장된 활터 → 마지막 날씨 스캔 자리
     const all = ranges(), rg = all.find(g => g.id === S.range) || all.slice().sort((a, b) => (b.used || 0) - (a.used || 0))[0];
     if (rg) return { key: rg.id, name: rg.name, lat: rg.lat, lon: rg.lon, bearing: rg.bearing };
     if (S.site) return { key: 'last', name: S.site.name || '이번 자리', ...S.site };
@@ -2127,6 +2136,9 @@ $('testBtn').onclick = () => window.startTest && window.startTest();
   const data = () => { const a = loadAll(); return a[st.key] || (a[st.key] = { features: [], elev: null }); };
   const save = d => { const a = loadAll(); a[st.key] = d; saveAll(a); REV++; };
 
+  // 나무·벽이 높은(낮은) 지형 위에 서면 그 땅 높이만큼 올라선다 (겹쳐 묻히지 않고 키가 더해진다)
+  const BH = new WeakMap();
+  const baseH = (D, f) => { if (f.type !== 'forest' && f.type !== 'building') return 0; let m = BH.get(D); if (!m) BH.set(D, m = new Map()); if (!m.has(f)) m.set(f, groundH(f.x, f.y, D.features)); return m.get(f); };
   // 겹친 낮은 지형은 하나의 낮은 지대로 묶는다: 묶음을 감싸는 원(가운데·반지름)과 가장 깊은 깊이
   const PG = new WeakMap();
   function pitGroups(D){
@@ -2157,7 +2169,7 @@ $('testBtn').onclick = () => window.startTest && window.startTest();
       if (!sB) continue;
       const wt = f.wt ?? 1;   // 선으로 그어 겹쳐 놓은 것은 한 덩어리처럼 (겹친 만큼 덜 센다)
       let Re = f.r;
-      if (f.type === 'building') { const ar = (f.a || 0) * Math.PI / 180, ax = Math.cos(ar), ay = -Math.sin(ar); Re = f.r * Math.abs(ax * -uy0 + ay * ux0) + 0.7 * f.r * Math.abs(ax * ux0 + ay * uy0); }
+      if (f.type === 'building') { const ar = (f.a || 0) * Math.PI / 180, ax = Math.cos(ar), ay = -Math.sin(ar); Re = f.r * Math.abs(ax * -uy0 + ay * ux0) + WALLT * f.r * Math.abs(ax * ux0 + ay * uy0); }
       Re = Math.max(2, Re);
       const dx = px - f.x, dy = py - f.y, rr = Math.hypot(dx, dy);
       if (rr < Re * 0.9 || rr > Re * 4.5) continue;
@@ -2173,8 +2185,8 @@ $('testBtn').onclick = () => window.startTest && window.startTest();
       const down = dx * ux + dy * uy, lat = Math.abs(-dx * uy + dy * ux), dist = Math.hypot(dx, dy);
       if (f.type === 'forest' || f.type === 'building' || f.type === 'wall') {
         // 바람이 막히는 곳: 바람 내려가는 쪽으로 높이의 약 8배까지 약해지고 소용돌이
-        const L = 8 * (f.h || t.h), ar = (f.a || 0) * Math.PI / 180, axx = Math.cos(ar), axy = -Math.sin(ar);   // 장애물 긴 쪽 방향
-        const half = f.type === 'building' ? f.r * Math.abs(axx * -uy + axy * ux) + 0.7 * f.r * Math.abs(axx * ux + axy * uy) : f.r;   // 바람에 맞서는 폭의 절반
+        const hEff = Math.max(0.5, (f.h || t.h) + baseH(D, f)), L = 8 * hEff, ar = (f.a || 0) * Math.PI / 180, axx = Math.cos(ar), axy = -Math.sin(ar);   // 장애물 긴 쪽 방향
+        const half = f.type === 'building' ? f.r * Math.abs(axx * -uy + axy * ux) + WALLT * f.r * Math.abs(axx * ux + axy * uy) : f.r;   // 바람에 맞서는 폭의 절반
         if (down > -f.r * 0.3 && down < L && lat < half + down * 0.12) {
           const q = clamp(down / L, 0, 1), cut = (f.type === 'forest' ? 0.55 : 0.65) * (1 - q);
           if (cut > 0.05) { if (cut > cutMax) { cutMax = cut; cutWhy = `${t.name} 뒤`; } turb = Math.max(turb, (1 - q) * (f.type === 'forest' ? 0.5 : 0.8)); }
@@ -2296,7 +2308,8 @@ $('testBtn').onclick = () => window.startTest && window.startTest();
     g.font = '600 10px sans-serif'; g.fillStyle = 'rgba(60,47,30,.6)';
     for (let y = 20; y < LANE; y += 40) g.fillText(`${y} m`, X(0) + 22, Y(y) + 3);
   }
-const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (장애물)
+const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
+const WALLT = 0.08;   // 벽 두께 = 길이 반의 8% (10 m 벽이면 약 0.8 m)
   function handlePos(f){   // 각도 손잡이: 담·건물은 긴 쪽 끝, 골짜기는 골 끝
     const { X, Y, s } = view, a = (f.a || 0) * Math.PI / 180, L = Math.max(f.r * s, 14) + 22;
     return f.type === 'valley' ? { x: X(f.x) + L * Math.sin(a), y: Y(f.y) - L * Math.cos(a) } : { x: X(f.x) + L * Math.cos(a), y: Y(f.y) + L * Math.sin(a) };
@@ -2307,7 +2320,7 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (장애물)
     const cap = f.g && (f.type === 'hill' || f.type === 'pit');   // 이어 그린 둔덕·꺼진 땅은 한 덩어리 모양으로 따로 그린다
     g.save();
     if (cap) { /* drawCaps */ } else if (f.type === 'forest') { g.fillStyle = 'rgba(46,110,56,.8)'; for (let i = 0; i < 7; i++) { const q = i / 7 * Math.PI * 2; g.beginPath(); g.arc(cx + Math.cos(q) * R * 0.5, cy + Math.sin(q) * R * 0.5, R * 0.45, 0, Math.PI * 2); g.fill(); } g.beginPath(); g.arc(cx, cy, R * 0.5, 0, Math.PI * 2); g.fill(); }
-    else if (f.type === 'building') { g.translate(cx, cy); g.rotate(a); g.fillStyle = 'rgba(120,112,104,.9)'; g.fillRect(-R, -R * 0.7, 2 * R, 1.4 * R); g.strokeStyle = '#4a443e'; g.strokeRect(-R, -R * 0.7, 2 * R, 1.4 * R); }
+    else if (f.type === 'building') { g.translate(cx, cy); g.rotate(a); const th = Math.max(2, R * WALLT); g.fillStyle = 'rgba(95,88,80,.95)'; g.fillRect(-R, -th, 2 * R, 2 * th); g.strokeStyle = '#3a3530'; g.lineWidth = 1; g.strokeRect(-R, -th, 2 * R, 2 * th); }
     else if (f.type === 'wall') { g.translate(cx, cy); g.rotate(a); g.fillStyle = 'rgba(140,96,58,.95)'; g.fillRect(-R, -3, 2 * R, 6); }
     else if (f.type === 'pit') { for (let i = 1; i <= 3; i++) { g.fillStyle = `rgba(${90 - i * 12},${110 - i * 12},${110 - i * 8},${0.18 + i * 0.12})`; g.beginPath(); g.arc(cx, cy, R * (4 - i) / 3, 0, Math.PI * 2); g.fill(); } g.strokeStyle = 'rgba(40,60,70,.5)'; g.setLineDash([3, 3]); g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.stroke(); g.setLineDash([]); }
     else if (f.type === 'hill') { for (let i = 3; i >= 1; i--) { g.fillStyle = `rgba(${150 + i * 10},${120 + i * 6},${80},${0.25 + (4 - i) * 0.12})`; g.beginPath(); g.arc(cx, cy, R * i / 3, 0, Math.PI * 2); g.fill(); } }
@@ -2376,11 +2389,11 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (장애물)
   function renderInfo(){
     const D = data(), w = wind0(), sp = Math.hypot(w.x, w.y), p = lanePredict(D);
     const sel1 = sel >= 0 ? D.features[sel] : null;
-    $('terSel').hidden = !sel1; const hp = sel1 && (sel1.type === 'hill' || sel1.type === 'pit'); ['terLow', 'terHigh'].forEach(id => $(id).hidden = !hp); if (hp) { const w = sel1.type === 'pit' ? '깊이' : '높이'; $('terLow').textContent = w + '−'; $('terHigh').textContent = w + '+'; } $('terRot').hidden = !(sel1 && ROT[sel1.type]);
-    if (sel1) $('terSelName').textContent = `${TYPES[sel1.type].ic} ${TYPES[sel1.type].name}${sel1.g ? ` 선 ${D.features.filter(m => m.g === sel1.g).length}개 ·` : ''} ${+(sel1.r * 2).toFixed(1)} m${ROT[sel1.type] ? ` · ${Math.round(sel1.a || 0)}° (↻ 손잡이로 돌리기)` : ''}${sel1.type === 'hill' ? ` · 높이 ${sel1.h ?? 5} m` : sel1.type === 'pit' ? ` · 깊이 ${sel1.h ?? 3} m` : ''}`;
+    $('terSel').hidden = !sel1; const hp = !!sel1;   /* 높이는 모든 지형지물에서 맞춘다 (나무·벽 높이, 높은 지형 높이, 낮은 지형 깊이) */ ['terLow', 'terHigh'].forEach(id => $(id).hidden = !hp); if (hp) { const w = sel1.type === 'pit' ? '깊이' : '높이'; $('terLow').textContent = w + '−'; $('terHigh').textContent = w + '+'; } $('terRot').hidden = !(sel1 && ROT[sel1.type]);
+    if (sel1) $('terSelName').textContent = `${TYPES[sel1.type].ic} ${TYPES[sel1.type].name}${sel1.g ? ` 선 ${D.features.filter(m => m.g === sel1.g).length}개 ·` : ''} ${+(sel1.r * 2).toFixed(1)} m${ROT[sel1.type] ? ` · ${Math.round(sel1.a || 0)}° (↻ 손잡이로 돌리기)` : ''}${sel1.type === 'pit' ? ` · 깊이 ${sel1.h ?? 3} m` : ` · 높이 ${sel1.h ?? TYPES[sel1.type].h} m`}${(sel1.type === 'forest' || sel1.type === 'building') && baseH(D, sel1) > 0.4 ? ` (높은 지형 위 → 실제 ${Math.round((sel1.h ?? TYPES[sel1.type].h) + baseH(D, sel1))} m)` : ''}`;
     let h = '';
     if (sp < 0.05) h = '지금은 바람이 없어 예측할 게 없습니다.';
-    else if (!D.features.length && !D.elev) h = '아래에서 나무나 장애물을 골라 배치도에 찍어 보세요. 바람이 지형을 지나며 어떻게 바뀌는지 예측합니다.';
+    else if (!D.features.length && !D.elev) h = '아래에서 나무나 벽을 골라 배치도에 찍어 보세요. 바람이 지형을 지나며 어떻게 바뀌는지 예측합니다.';
     else {
       const a = p.avg, aw = { x: a.y, z: a.x };
       h = (p.notes.length ? p.notes.join('<br>') : '지형지물이 화살 길의 바람을 크게 바꾸지 않을 것 같습니다.')
@@ -2519,9 +2532,10 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (장애물)
     const ln = strokeLine(st0), { X, Y, s } = view, r = lineR(st0.k) * s, p0 = ln.pts[0], p1 = ln.pts[ln.n];
     g.save(); g.strokeStyle = '#e0352b'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.moveTo(X(p0.x), Y(p0.y)); g.lineTo(X(p1.x), Y(p1.y)); g.stroke(); g.setLineDash([]);
     g.fillStyle = st0.k === 'forest' ? 'rgba(46,110,56,.55)' : st0.k === 'hill' ? 'rgba(170,130,80,.28)' : st0.k === 'pit' ? 'rgba(60,85,95,.28)' : 'rgba(120,112,104,.45)';
-    if (st0.k === 'hill' || st0.k === 'pit') { g.strokeStyle = g.fillStyle; g.lineCap = 'round'; g.lineWidth = 2 * r; g.beginPath(); g.moveTo(X(p0.x), Y(p0.y)); g.lineTo(X(p1.x) + 0.01, Y(p1.y)); g.stroke(); }
-    else ln.pts.forEach(q => { g.beginPath(); g.arc(X(q.x), Y(q.y), Math.max(2.5, st0.k === 'building' ? r * 0.8 : r), 0, Math.PI * 2); g.fill(); });
-    const lab = `${Math.round(ln.L + (st0.k === 'building' ? 2 * lineR(st0.k) : st0.k === 'forest' ? 0 : 2 * lineR(st0.k)))} m · ${st0.k === 'hill' || st0.k === 'pit' ? '이어짐' : `${ln.n + 1}${st0.k === 'forest' ? '그루' : '개'}`}${ln.a % 90 === 0 ? (ln.a % 180 === 0 ? ' · 직각' : ' · 나란히') : ''}`;
+    if (st0.k === 'building') { g.strokeStyle = 'rgba(95,88,80,.75)'; g.lineCap = 'butt'; g.lineWidth = Math.max(4, 2 * r * WALLT); g.beginPath(); g.moveTo(X(p0.x), Y(p0.y)); g.lineTo(X(p1.x), Y(p1.y)); g.stroke(); }
+    else if (st0.k === 'hill' || st0.k === 'pit') { g.strokeStyle = g.fillStyle; g.lineCap = 'round'; g.lineWidth = 2 * r; g.beginPath(); g.moveTo(X(p0.x), Y(p0.y)); g.lineTo(X(p1.x) + 0.01, Y(p1.y)); g.stroke(); }
+    else ln.pts.forEach(q => { g.beginPath(); g.arc(X(q.x), Y(q.y), Math.max(2.5, r), 0, Math.PI * 2); g.fill(); });
+    const lab = `${Math.round(ln.L + (st0.k === 'building' || st0.k === 'forest' ? 0 : 2 * lineR(st0.k)))} m · ${st0.k === 'hill' || st0.k === 'pit' || st0.k === 'building' ? '이어짐' : `${ln.n + 1}그루`}${ln.a % 90 === 0 ? (ln.a % 180 === 0 ? ' · 직각' : ' · 나란히') : ''}`;
     g.font = '800 12px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.9)'; const lx = clamp(X(p1.x), g.measureText(lab).width / 2 + 6, view.W - g.measureText(lab).width / 2 - 6), ly = Math.max(16, Y(p1.y) - 10); g.strokeText(lab, lx, ly); g.fillStyle = '#b3261e'; g.fillText(lab, lx, ly);
     g.restore();
   }
@@ -2529,16 +2543,16 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (장애물)
     const st0 = stroke; stroke = null;
     if (!st0.moved) { if (!cancel) addAt(st0.k, st0.x0, st0.y0); return; }   // 긋지 않고 눌렀다 떼면 예전처럼 한 개
     if (cancel) return;
-    const ln = strokeLine({ ...st0, }); stroke = st0; ln.pts.forEach(q => strokePut(q.x, q.y, ln.ux, ln.uy)); stroke = null;
+    const ln = strokeLine({ ...st0, }); stroke = st0; (st0.k === 'building' ? ln.pts.slice(1).map((q, i) => ({ x: (q.x + ln.pts[i].x) / 2, y: (q.y + ln.pts[i].y) / 2 })) : ln.pts).forEach(q => strokePut(q.x, q.y, ln.ux, ln.uy)); stroke = null;   // 벽은 누른 곳에서 끝점까지 10 m 조각을 맞대어
     const D = data(), mem = D.features.filter(f => f.g === st0.g);
     if (mem.length === 1) { delete mem[0].g; delete mem[0].lead; delete mem[0].wt; mem[0].r = TYPES[st0.k].r; save(D); }
     sel = D.features.indexOf(mem[mem.length - 1]); renderInfo();
     const nm = TYPES[st0.k].name;
-    toast(st0.k === 'forest' ? `나무 ${mem.length}그루를 3 m 간격으로 심었습니다` : st0.k === 'building' ? `장애물 ${mem.length}개를 이어 놓았습니다` : `${nm}을 길이 약 ${Math.round((mem.length - 1) * SPACE[st0.k] + 2 * lineR(st0.k))} m로 이었습니다`);
+    toast(st0.k === 'forest' ? `나무 ${mem.length}그루를 3 m 간격으로 심었습니다` : st0.k === 'building' ? `벽을 길이 ${Math.round(mem.length * SPACE.building)} m로 세웠습니다` : `${nm}을 길이 약 ${Math.round((mem.length - 1) * SPACE[st0.k] + 2 * lineR(st0.k))} m로 이었습니다`);
   }
   // 지형지물 아이콘을 고르면 고른 채로 있고, 배치도를 누를 때마다 그 자리에 하나씩 생긴다. 아이콘을 다시 누르면 고르기 끝
   window.__terIdle = () => { const tm = $('terMsg'); if (!tm) return; tm.classList.add('idle');
-    tm.textContent = tool ? (tool === 'forest' ? '🌳 나무: 누르면 한 덩이 · 시작점에서 쓱 그으면 3 m 간격 곧은 줄' : `${TYPES[tool].ic} ${TYPES[tool].name}: 누르면 하나 · 시작점에서 쓱 그으면 곧게 이어짐`) + ' (아이콘을 다시 누르면 끝)'
+    tm.textContent = tool ? (tool === 'forest' ? '🌳 나무: 누르면 한 덩이 · 시작점에서 쓱 그으면 3 m 간격 곧은 줄' : tool === 'building' ? '🧱 벽: 시작점에서 쓱 그으면 그 길이만큼 벽이 섭니다 · 누르면 10 m 한 조각' : `${TYPES[tool].ic} ${TYPES[tool].name}: 누르면 하나 · 시작점에서 쓱 그으면 곧게 이어짐`) + ' (아이콘을 다시 누르면 끝)'
       : '아래 아이콘을 골라 배치도에 놓으세요 · 놓인 것을 누르면 옮기거나 고칠 수 있습니다'; };
   const setTool = k => { tool = k; clearTimeout(toast.m); window.__terIdle(); $('terTools').querySelectorAll('.tt').forEach(x => x.classList.toggle('on', x.dataset.k === tool)); };
   $('terTools').querySelectorAll('.tt').forEach(b => b.onclick = () => {
