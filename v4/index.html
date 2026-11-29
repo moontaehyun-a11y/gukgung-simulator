@@ -2488,9 +2488,9 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   const hitTest = (x, y) => { const D = data(); for (let i = D.features.length - 1; i >= 0; i--) { const f = D.features[i]; if (Math.hypot(x - f.x, y - f.y) < Math.max(f.r, 16 / view.s)) return i; } return -1; };
 
   // ---------- 화면 열기·조작 ----------
-  window.openTerrain = () => {
+  window.openTerrain = (instant) => {
     st = site(); sel = -1; tool = null; parts = []; trail = null; ZM.k = 1; zoomClamp(); $("terTools").querySelectorAll(".tt").forEach(x => x.classList.remove("on")); window.__terIdle && window.__terIdle();
-    const vt = $('vTer'); vt.classList.add('off'); vt.hidden = false; void vt.offsetWidth; vt.classList.remove('off'); setTimeout(() => window.showMotto && window.showMotto('선찰지형', true), 200);   // 왼쪽에서 밀려 들어온다 (순서: 선찰지형 · 후찰풍세 · 일시천금)
+    const vt = $('vTer'); if (instant === true) vt.hidden = false; else { vt.classList.add('off'); vt.hidden = false; void vt.offsetWidth; vt.classList.remove('off'); setTimeout(() => window.showMotto && window.showMotto('선찰지형', true), 200); }   // 왼쪽에서 밀려 들어온다 (순서: 선찰지형 · 후찰풍세 · 일시천금)
     document.querySelectorAll('#terTools .tt').forEach(b => b.classList.remove('on'));
     renderInfo(); run = true; last = 0; requestAnimationFrame(frame);
   };
@@ -2778,11 +2778,13 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   };
   $('terBtn').onclick = () => window.openTerrain();
   // 앱을 열면: 지금 활터에 그린 지형지물이 없으면 선찰지형을 먼저 띄우고 그릴지 묻는다 (그려 두면 다음부터는 바로 과녁 화면)
+  // 첫 화면은 늘 선찰지형: 인트로 뒤에 미리 열어 두어, 인트로가 걷히면 바로 선찰지형이 보인다 (후찰풍세가 잠깐 보였다 넘어가지 않게)
+  setTimeout(() => { if ($('vPers').hidden && $('vStart').hidden && $('vDir').hidden && $('vTer').hidden) window.openTerrain(true); }, 0);
   window.afterIntro(() => {
-    if (!$('vPers').hidden || !$('vStart').hidden || !$('vDir').hidden || !$('vTer').hidden) return;
-    const D0 = loadAll()[site().key]; window.openTerrain();   // 첫 화면은 늘 선찰지형
-    if (!(D0 && D0.features && D0.features.length)) $('vTerIntro').hidden = false;   // 아직 그린 게 없으면 그릴지 묻는다
-  }, 60);   // 인트로가 끝나면
+    if ($('vTer').hidden) return;
+    window.showMotto && window.showMotto('선찰지형', true);
+    const D0 = loadAll()[site().key]; if (!(D0 && D0.features && D0.features.length)) $('vTerIntro').hidden = false;   // 아직 그린 게 없으면 그릴지 묻는다
+  }, 60);
   $('tiSet').onclick = () => { $('vTerIntro').hidden = true; window.__terIdle && window.__terIdle(); };
   $('tiSkip').onclick = () => { $('vTerIntro').hidden = true; close(); };
   $('ter3d').onclick = () => { open3d(); };   // 지형 창 위로 3D가 열리고, 닫으면 지형 창으로 돌아온다
