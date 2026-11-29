@@ -123,8 +123,8 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 .story3:empty{display:none}
 .d3msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:14px;color:var(--ink2);text-align:center;padding:0 20px}
 .hitrow{font-size:12.5px;margin-bottom:4px;gap:6px}
-.btnrow{margin-top:6px;gap:5px;flex-wrap:nowrap}.btnrow .btn{flex:1;padding:7px 2px;white-space:nowrap;min-width:0}
-@media (max-width:480px){.btnrow .btn{font-size:12.5px;letter-spacing:-.3px}}
+.btnrow{margin-top:6px;gap:5px;flex-wrap:nowrap}.btnrow .btn{flex:1 1 0;padding:5px 1px;white-space:nowrap;line-height:1.1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;overflow:hidden}.btnrow .bi{font-size:15px;line-height:1}   /* 아이콘 위, 글자 아래 — 좁은 화면에서도 글자가 잘리지 않게 */
+@media (max-width:480px){.btnrow .btn{font-size:12px;letter-spacing:-.5px}}
 .hitrow .btn{min-height:30px;padding:4px 9px;font-size:12px}
 .hitask{position:absolute;left:12px;right:12px;top:70px;z-index:4;padding:12px 14px;max-width:460px;margin:0 auto;border:2px solid var(--red)}
 .hitask .t{font-size:15px;font-weight:800;line-height:1.4}
@@ -389,7 +389,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <input id="sZ" type="hidden" value="0"><input id="sX" type="hidden" value="0"><output id="oZ" hidden></output><output id="oX" hidden></output>
       <div class="row hitrow" id="hitRow"></div>
       <div class="row" hidden><span class="grow hint" id="aimWords"></span></div>
-      <div class="row btnrow"><button class="btn tog" id="wxBtn" title="주변 날씨 읽기">📍 날씨</button><button class="btn tog" id="pickBtn" title="표를 손가락으로 직접 놓기">☝ 직접</button><button class="btn tog" id="guideBtn">〰 안내선</button><button class="btn tog" id="testBtn" title="테스트로 쏴서 표 점검하기">🎯 표 테스트</button><button class="btn tog" id="wxClear" title="지금 날씨 정보(기압·바람·기온·하늘) 지우기">날씨 지우기</button></div>
+      <div class="row btnrow"><button class="btn tog" id="wxBtn" title="주변 날씨 읽기"><span class="bi">📍</span>날씨 스캔</button><button class="btn tog" id="pickBtn" title="표를 손가락으로 직접 놓기"><span class="bi">☝</span>직접</button><button class="btn tog" id="guideBtn"><span class="bi">〰</span>안내선</button><button class="btn tog" id="testBtn" title="테스트로 쏴서 표 점검하기"><span class="bi">🎯</span>표 테스트</button><button class="btn tog" id="wxClear" title="지금 날씨 정보(기압·바람·기온·하늘) 지우기"><span class="bi">🧹</span>날씨 지우기</button></div>
     </div>
 
     <!-- ③ 설정한 표로 쏘고 확인 -->
