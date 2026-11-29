@@ -186,6 +186,11 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 #intro .iskip{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));font-size:12px;color:var(--ink2);opacity:0;animation:c4in .5s ease 2.4s both}
 @keyframes c4in{to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){#intro .c4,#intro .iskip{animation:none;opacity:1;transform:none}}
+.tabs4{display:flex;gap:4px;flex:1;min-width:0}
+.tabs4 button{flex:1 1 0;min-width:0;height:42px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:800;font-size:13.5px;letter-spacing:-.4px;white-space:nowrap;padding:2px 2px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;cursor:pointer}
+.tabs4 button small{font-size:9px;font-weight:600;color:var(--ink2);letter-spacing:1px;margin-top:2px}
+.tabs4 button.on{background:var(--red);border-color:var(--red);color:#fff}.tabs4 button.on small{color:rgba(255,255,255,.85)}
+.htw[hidden]{display:none!important}
 .htw{display:flex;flex-direction:column;line-height:1.05;min-width:0}.htw small{font-size:10.5px;color:var(--ink2);letter-spacing:2px;margin-top:1px;white-space:nowrap}
 .mline{font-size:13px;line-height:1.45;margin:-2px 0 10px;padding:6px 10px;border-left:3px solid var(--red);background:rgba(198,40,40,.06);border-radius:0 8px 8px 0}.mline b{color:var(--red);letter-spacing:1px;margin-right:6px}
 #motto{position:fixed;left:50%;top:calc(var(--hh) + 8px);transform:translate(-50%,-6px);z-index:58;width:min(370px,calc(100% - 24px));box-sizing:border-box;background:rgba(255,255,255,.95);border-left:4px solid var(--red);border-radius:0 10px 10px 0;box-shadow:0 4px 16px rgba(0,0,0,.16);padding:8px 12px;font-size:13.5px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
@@ -354,11 +359,12 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 <div id="motto" aria-live="polite"></div>
 <header>
   <div class="hrow">
-  <span class="htw"><b class="htitle" id="hTitle">후찰풍세</b><small id="hHan">後察風勢</small></span><span class="grow"></span>
-  <button class="ic redtab" id="terBtn" aria-label="선찰지형" title="선찰지형" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:64px;white-space:nowrap;letter-spacing:-.3px">선찰지형</button>
+  <span class="htw" hidden><b class="htitle" id="hTitle">후찰풍세</b><small id="hHan">後察風勢</small></span>
+  <nav class="tabs4"><button type="button" id="terBtn">선찰지형<small>先察地形</small></button><button type="button" id="nav0" class="on">후찰풍세<small>後察風勢</small></button><button type="button" id="nav1">일시천금<small>一矢千金</small></button><button type="button" id="nav2">반구제기<small>反求諸己</small></button></nav>
+
   <button class="ic" id="b3d" hidden aria-label="바람 3D 보기" title="바람 3D 보기" style="font-size:13px;font-weight:800">3D</button>
-  <button class="ic redtab" id="pgBtn" aria-label="표잡기·일시천금 바꾸기" title="표잡기 ↔ 일시천금" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:44px;white-space:nowrap;letter-spacing:-.3px">일시천금</button>
-  <button class="ic redtab" id="bgBtn" aria-label="반구제기" title="반구제기" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:44px;white-space:nowrap;letter-spacing:-.3px">반구제기</button>
+
+
   <button class="ic" id="persBtn" aria-label="개인 기준" title="개인 기준">⚙</button>
   </div>
   <div class="wxcard" id="wxCard"></div>
@@ -533,7 +539,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 <!-- 바람 3D 보기 (v2 환경 화면 구성) -->
 <div id="vTer" hidden>
   <div class="tbar">
-    <div class="hrow"><span class="htw"><b style="color:var(--red);font-weight:900;font-size:19px;letter-spacing:-.4px">선찰지형</b><small>先察地形</small></span><span class="grow"></span><button class="ic redtab" id="terClose" title="후찰풍세로" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:44px;height:38px;white-space:nowrap;letter-spacing:-.3px">후찰풍세</button><button class="ic redtab" id="terGo1" title="일시천금으로" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:44px;height:38px;white-space:nowrap;letter-spacing:-.3px">일시천금</button><button class="ic redtab" id="terGo2" title="반구제기로" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:44px;height:38px;white-space:nowrap;letter-spacing:-.3px">반구제기</button></div>
+    <div class="hrow"><nav class="tabs4"><button type="button" id="terSelf" class="on">선찰지형<small>先察地形</small></button><button type="button" id="terClose">후찰풍세<small>後察風勢</small></button><button type="button" id="terGo1">일시천금<small>一矢千金</small></button><button type="button" id="terGo2">반구제기<small>反求諸己</small></button></nav></div>
     <div class="trow2"><button class="btn" id="terWx" title="지금 날씨 읽기">📍 날씨 스캔</button><button class="btn" id="ter3d">🧊 3D 보기</button><span id="terSite" class="tsite"></span><button class="btn" id="terElev" hidden>⛰ 고도</button></div>
   </div>
   <div class="tstage"><canvas id="terCv"></canvas><button class="btn" id="terFit" hidden style="position:absolute;right:8px;bottom:8px;padding:6px 10px;font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.18)">⤢ 전체 보기</button></div>
@@ -1847,7 +1853,7 @@ function renderSheet(){
     S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true };
     saveS(); renderSheet(); renderHits(); draw();
   });
-  { const others = [0, 1, 2].filter(i => i !== curPage); $('pgBtn').textContent = PAGE_NAMES[others[0]]; $('bgBtn').textContent = PAGE_NAMES[others[1]]; $('pgBtn').onclick = () => goPage(others[0]); $('bgBtn').onclick = () => goPage(others[1]); $('hTitle').textContent = PAGE_NAMES[curPage]; $('hHan').textContent = CONCEPT[PAGE_NAMES[curPage]][0]; }
+  [0, 1, 2].forEach(n => $('nav' + n).classList.toggle('on', n === curPage)); $('hTitle').textContent = PAGE_NAMES[curPage];   // 지금 화면 칸만 빨갛게
 }
 
 // 습사 칸을 누르고 있으면: 그 칸의 과녁과 둘레가 크게 떠오르고, 손가락을 옮겨 맞은 자리에 놓은 뒤 떼면 기록된 뒤 다시 작아진다.
@@ -1986,8 +1992,7 @@ function goPage(n){
   if (n === 1) { renderSheet(); $('hitAsk').hidden = true; } else { renderHits(); draw(); }
   renderSheet();
 }
-$('pgBtn').onclick = () => goPage(curPage === 0 ? 1 : 0);
-$('bgBtn').onclick = () => goPage(curPage === 2 ? 1 : 2);
+[0, 1, 2].forEach(n => $('nav' + n).onclick = () => goPage(n));   // 위 네 칸: 선찰지형 · 후찰풍세 · 일시천금 · 반구제기
 let sw = null;
 $('pages').addEventListener('pointerdown', e => { if (e.target.closest('button,input,textarea,.sheet') || (pickOn && e.target === cv)) { sw = null; return; } sw = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
 $('pages').addEventListener('pointerup', e => {
@@ -2587,7 +2592,8 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   const close = () => { run = false; $('vTer').hidden = true; setTimeout(() => { if (curPage === 0 && window.showMotto) window.showMotto('후찰풍세'); }, 150); setTimeout(() => window.tutAfterTer && window.tutAfterTer(), 0);
     if (window.__wxAskPending) { window.__wxAskPending = false; setTimeout(() => { if ($('tut').hidden && $('vTer').hidden) { window.wxCardTut && window.wxCardTut() ? 0 : window.showAsk && window.showAsk(); }  }, 400); }   /* 선찰지형에서 날씨를 읽었으면 과녁 화면에 오자마자 현장 바람 질문 */ /* 후찰풍세: 어디서 열었든 과녁 화면으로 */ try { if (typeof close3d === 'function') close3d(); ['vCal'].forEach(id => { const v = $(id); if (v) v.hidden = true; }); if (typeof curPage !== 'undefined' && curPage) goPage(0); } catch (e) {} syncSliders(); renderWxCard(); renderHits(); draw(); if (typeof update3d === 'function' && !$('v3d').hidden) update3d(); };
   $('terClose').onclick = close;
-  [1, 2].forEach(n => $('terGo' + n).onclick = () => { close(); setTimeout(() => goPage(n), 30); });   // 선찰지형에서 일시천금·반구제기로 바로
+  [1, 2].forEach(n => $('terGo' + n).onclick = () => { close(); setTimeout(() => goPage(n), 30); });
+  $('terSelf').onclick = () => {};   // 선찰지형에서 일시천금·반구제기로 바로
   // 밀어서 넘기기: 선찰지형에서 왼쪽으로 밀면 후찰풍세. 배치도 위에서는 그리기와 겹치지 않게 오른쪽 끝(28 px)에서 시작할 때만
   const slideClose = () => { const vt = $('vTer'); vt.classList.add('off'); setTimeout(() => { close(); vt.classList.remove('off'); }, 280); };
   let tsw = null;
