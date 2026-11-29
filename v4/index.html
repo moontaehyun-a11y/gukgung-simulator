@@ -313,6 +313,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 .tmsg{margin:0 0 6px;padding:6px 10px;min-height:calc(2.7em + 12px);box-sizing:border-box;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-radius:8px;background:#fbefed;border:1px solid #efc9c4;color:#7a1f17;font-size:13px;font-weight:700;line-height:1.35;transition:background .3s}.tmsg.flash{background:#f6d6d1}.tmsg.idle{background:#f5f2ec;border-color:var(--line);color:var(--ink2);font-weight:600}
 #vTerLib{z-index:70;padding-top:calc(16px + env(safe-area-inset-top))}
 #vExp{z-index:75}
+#instBar{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:90;display:flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--red);border-radius:14px;padding:8px 10px;box-shadow:0 6px 20px rgba(0,0,0,.2);font-size:13.5px}#instBar[hidden]{display:none}#instBar span{flex:1;min-width:0}#instBar .btn{padding:6px 12px}
 #vTerIntro{z-index:72;background:rgba(20,16,12,.25);align-items:flex-end;justify-content:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}#vTerIntro .sheet{width:100%;box-shadow:0 -4px 22px rgba(0,0,0,.22)}
 #vTerAsk{z-index:72;background:transparent;align-items:flex-end;justify-content:center;pointer-events:none;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
 #vTerAsk .sheet{pointer-events:auto;width:100%;box-shadow:0 -4px 22px rgba(0,0,0,.22)}
@@ -453,6 +454,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
   </div>
   <div class="gnav"><button class="btn" id="gPrev">◀ 이전</button><button class="btn red" id="gNext">다음 ▶</button></div>
 </div>
+<div id="instBar" hidden><span>📲 <b>앱으로 설치</b>하면 주소창 없이 열립니다</span><button class="btn red" id="instYes">설치</button><button class="btn" id="instNo">닫기</button></div>
 <div id="motto" aria-live="polite"></div>
 <header>
   <div class="hrow">
@@ -2109,6 +2111,20 @@ $('pages').addEventListener('pointerup', e => {
   document.querySelectorAll('#gTabs button').forEach(b => b.onclick = () => gShow(+b.dataset.i));
   const gClose = () => { $('vGuide').hidden = true; if (guiding) { guiding = false; go(); } };
   $('gClose').onclick = gClose; $('gPrev').onclick = () => gShow(gi - 1); $('gNext').onclick = () => gi === 3 ? gClose() : gShow(gi + 1);
+})();
+// ---------- 안드로이드: 주소창 없애기 ----------
+// 홈 화면 앱(설치)으로 열리면 주소창이 없다. 브라우저 탭으로 열렸으면 ① 설치를 권하고 ② 첫 터치에 전체 화면으로 바꿔 주소창을 숨긴다
+(() => {
+  const isAndroid = /Android/i.test(navigator.userAgent), standalone = () => matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+  let deferred = null;
+  window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; let no = 0; try { no = +localStorage.getItem('gukgung4-instNo') || 0; } catch (er) {} if (!standalone() && Date.now() - no > 3 * 864e5) setTimeout(() => { $('instBar').hidden = false; }, 4500); });
+  $('instYes').onclick = async () => { $('instBar').hidden = true; if (!deferred) return; deferred.prompt(); try { await deferred.userChoice; } catch (e) {} deferred = null; };
+  $('instNo').onclick = () => { $('instBar').hidden = true; try { localStorage.setItem('gukgung4-instNo', Date.now()); } catch (e) {} };
+  window.addEventListener('appinstalled', () => { $('instBar').hidden = true; });
+  if (!isAndroid || standalone()) return;
+  const inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })(); if (inFrame) return;
+  const goFull = () => { const el = document.documentElement; if (document.fullscreenElement || !el.requestFullscreen) return; el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); };
+  ['pointerup', 'touchend'].forEach(t => document.addEventListener(t, goFull, { passive: true, capture: true }));   // 터치할 때마다 (뒤로 가기로 풀려도 다시 숨긴다)
 })();
 window.afterIntro = (fn, ms) => { const run = () => setTimeout(fn, ms || 0); if (window.__introDone) run(); else window.addEventListener('introdone', run, { once: true }); };
 
