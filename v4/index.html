@@ -190,7 +190,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 .mline{font-size:13px;line-height:1.45;margin:-2px 0 10px;padding:6px 10px;border-left:3px solid var(--red);background:rgba(198,40,40,.06);border-radius:0 8px 8px 0}.mline b{color:var(--red);letter-spacing:1px;margin-right:6px}
 #motto{position:fixed;left:50%;top:calc(var(--hh) + 8px);transform:translate(-50%,-6px);z-index:58;width:min(370px,calc(100% - 24px));box-sizing:border-box;background:rgba(255,255,255,.95);border-left:4px solid var(--red);border-radius:0 10px 10px 0;box-shadow:0 4px 16px rgba(0,0,0,.16);padding:8px 12px;font-size:13.5px;line-height:1.4;pointer-events:none;opacity:0;transition:opacity .35s,transform .35s}
 #motto.on{opacity:1;transform:translate(-50%,0)}#motto b{color:var(--red);font-size:15px;font-weight:900;margin-right:6px}#motto i{font-style:normal;color:var(--ink2);letter-spacing:1.5px;margin-right:8px}
-#motto.ter{top:64px}
+#motto.ter{top:108px}
 #intro .is{font-size:14px;color:var(--ink2)}
 #intro svg{overflow:visible}
 #intro .ia{transform-box:view-box;transform-origin:100px 136px;animation:shoot .75s cubic-bezier(.25,.7,.35,1) both}
@@ -302,7 +302,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 .tlrow{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
 .tlrow .tln{flex:1;min-width:0}.tlrow .tln b{display:block;font-size:15px}.tlrow .tln small{color:var(--ink2);font-size:12px}
 .tlrow .btn{padding:6px 9px;font-size:13px}
-#vTer .tbar{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;border-bottom:1px solid var(--line)}
+#vTer .tbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;border-bottom:1px solid var(--line)}#vTer .tbar .hrow{gap:6px}#vTer .trow2{display:flex;align-items:center;gap:6px;min-width:0}#vTer .tbar .ic.redtab{flex:none}@media (max-width:480px){#vTer .tbar .hrow{gap:4px}}
 #vTer .tbar b{font-size:16px}#vTer .tbar .btn{padding:7px 9px;white-space:nowrap}#vTer .tsite{min-width:0;flex:1 1 0}#vTer .tsite{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vTer .tbar .btn{padding:6px 9px;font-size:13px}
 #vTer .tstage{flex:1;position:relative;min-height:200px}
@@ -532,7 +532,10 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 
 <!-- 바람 3D 보기 (v2 환경 화면 구성) -->
 <div id="vTer" hidden>
-  <div class="tbar"><span class="htw"><b style="color:var(--red);font-weight:900;font-size:19px;letter-spacing:-.4px">선찰지형</b><small>先察地形</small></span><span id="terSite" class="tsite"></span><span class="grow"></span><button class="btn" id="terWx" title="지금 날씨 읽기">📍 날씨</button><button class="btn" id="ter3d">3D</button><button class="btn" id="terElev">⛰ 고도</button><button class="btn red" id="terClose" title="과녁 화면으로 돌아가기" style="font-weight:800">후찰풍세</button></div>
+  <div class="tbar">
+    <div class="hrow"><span class="htw"><b style="color:var(--red);font-weight:900;font-size:19px;letter-spacing:-.4px">선찰지형</b><small>先察地形</small></span><span class="grow"></span><button class="ic redtab" id="terClose" title="후찰풍세로" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:44px;height:38px;white-space:nowrap;letter-spacing:-.3px">후찰풍세</button><button class="ic redtab" id="terGo1" title="일시천금으로" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:44px;height:38px;white-space:nowrap;letter-spacing:-.3px">일시천금</button><button class="ic redtab" id="terGo2" title="반구제기로" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:44px;height:38px;white-space:nowrap;letter-spacing:-.3px">반구제기</button></div>
+    <div class="trow2"><button class="btn" id="terWx" title="지금 날씨 읽기">📍 날씨 스캔</button><button class="btn" id="ter3d">🧊 3D 보기</button><span id="terSite" class="tsite"></span><button class="btn" id="terElev" hidden>⛰ 고도</button></div>
+  </div>
   <div class="tstage"><canvas id="terCv"></canvas><button class="btn" id="terFit" hidden style="position:absolute;right:8px;bottom:8px;padding:6px 10px;font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.18)">⤢ 전체 보기</button></div>
   <div class="tpanel">
     <div class="tsel" id="terSel" hidden><span id="terSelName" class="grow"></span><button class="btn" id="terSmall">작게</button><button class="btn" id="terBig">크게</button><button class="btn" id="terRot">↻</button><button class="btn" id="terLow" hidden>높이−</button><button class="btn" id="terHigh" hidden>높이+</button><button class="btn" id="terDup">복제</button><button class="btn" id="terDel">지우기</button></div>
@@ -2581,9 +2584,10 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
     const done = load => { $('vTerAsk').hidden = true; if (load) applyLib(best); setTimeout(next, load ? 900 : 200); };
     $('taYes').onclick = () => done(true); $('taNo').onclick = () => done(false);
   };
-  const close = () => { run = false; $('vTer').hidden = true; setTimeout(() => window.showMotto && window.showMotto('후찰풍세'), 150); setTimeout(() => window.tutAfterTer && window.tutAfterTer(), 0);
+  const close = () => { run = false; $('vTer').hidden = true; setTimeout(() => { if (curPage === 0 && window.showMotto) window.showMotto('후찰풍세'); }, 150); setTimeout(() => window.tutAfterTer && window.tutAfterTer(), 0);
     if (window.__wxAskPending) { window.__wxAskPending = false; setTimeout(() => { if ($('tut').hidden && $('vTer').hidden) { window.wxCardTut && window.wxCardTut() ? 0 : window.showAsk && window.showAsk(); }  }, 400); }   /* 선찰지형에서 날씨를 읽었으면 과녁 화면에 오자마자 현장 바람 질문 */ /* 후찰풍세: 어디서 열었든 과녁 화면으로 */ try { if (typeof close3d === 'function') close3d(); ['vCal'].forEach(id => { const v = $(id); if (v) v.hidden = true; }); if (typeof curPage !== 'undefined' && curPage) goPage(0); } catch (e) {} syncSliders(); renderWxCard(); renderHits(); draw(); if (typeof update3d === 'function' && !$('v3d').hidden) update3d(); };
   $('terClose').onclick = close;
+  [1, 2].forEach(n => $('terGo' + n).onclick = () => { close(); setTimeout(() => goPage(n), 30); });   // 선찰지형에서 일시천금·반구제기로 바로
   // 밀어서 넘기기: 선찰지형에서 왼쪽으로 밀면 후찰풍세. 배치도 위에서는 그리기와 겹치지 않게 오른쪽 끝(28 px)에서 시작할 때만
   const slideClose = () => { const vt = $('vTer'); vt.classList.add('off'); setTimeout(() => { close(); vt.classList.remove('off'); }, 280); };
   let tsw = null;
