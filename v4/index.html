@@ -401,7 +401,6 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
   <div class="page" id="pg2">
     <div class="sj">
       <div class="sj-h"><b id="sjDate"></b><span class="grow"></span><span id="sjSum"></span></div>
-      <div class="mline"><b>一矢千金</b>화살 한 발의 가치는 천금과 같다. 한 발 한 발을 기록합니다.</div>
       <div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)</div>
       <table class="sjt" id="sjTbl"></table>
       <div class="hint" style="margin-top:8px">과녁 화면에서 <b>맞은 자리를 길게 누르면</b> 다음 칸에 자리와 함께 들어갑니다. 습사 칸을 <b>꾹 누르고 있으면</b> 과녁이 크게 떠오릅니다. 손가락을 옮겨 맞은 자리에 놓고 떼면 기록되고, 과녁 밖에 놓으면 그 방향(넘음·짧음·왼쪽·오른쪽)으로 빠진 불로 표시됩니다. 빈 칸을 짧게 누르면 그 자리에 바로 찍히고, 표시된 칸을 한 번 더 누르면 되돌립니다.</div>
@@ -413,7 +412,6 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
   <div class="page" id="pg3">
     <div class="sj bg">
       <div class="sj-h"><b id="bgDate"></b><span class="grow"></span><span id="bgSaved" class="bgsaved"></span></div>
-      <div class="mline"><b>反求諸己</b>빗나간 화살의 원인을 밖이 아닌, 자기 자신에게서 찾아라.</div>
       <div class="bgctx" id="bgCtx"></div>
       <div class="bgf"><textarea id="bgText" rows="9" placeholder="오늘 활을 내며 든 생각을 자유롭게 적어 보세요.&#10;잘된 것, 아쉬웠던 것, 어떻게 연습했는지, 다음에 해 볼 것…"></textarea></div>
       <div class="bgchips" id="bgChips"></div>
@@ -1983,7 +1981,7 @@ function showMotto(name, ter){   // 화면에 들어설 때 그 화면의 가르
 }
 window.showMotto = showMotto;   // 밀어서 넘기는 순서: (선찰지형) · 후찰풍세 · 일시천금 · 반구제기
 function goPage(n){
-  n = Math.max(0, Math.min(2, n)); if (n !== curPage && n === 0) setTimeout(() => showMotto(PAGE_NAMES[n]), 120);   /* 일시천금·반구제기는 화면 위에 가르침 줄이 늘 있다 */
+  n = Math.max(0, Math.min(2, n)); if (n !== curPage) setTimeout(() => showMotto(PAGE_NAMES[n]), 120);   /* 화면에 들어설 때마다 그 화면의 가르침 */
   if (curPage === 2 && n !== 2 && window.bgFlush) window.bgFlush();
   curPage = n; $('pages').style.transform = `translateX(${-n * 33.3334}%)`;
   $('persBtn').hidden = n !== 0;   // 과녁 화면에서만 개인 기준(⚙)
