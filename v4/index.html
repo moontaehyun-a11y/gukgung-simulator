@@ -307,7 +307,8 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 .tlrow{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
 .tlrow .tln{flex:1;min-width:0}.tlrow .tln b{display:block;font-size:15px}.tlrow .tln small{color:var(--ink2);font-size:12px}
 .tlrow .btn{padding:6px 9px;font-size:13px}
-#vTer .tbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;border-bottom:1px solid var(--line)}#vTer .tbar .hrow{gap:6px}#vTer .trow2{display:flex;align-items:center;gap:6px;min-width:0}#vTer .trow2 .btn{padding:3px 10px;font-size:12px;font-weight:700;min-height:0;height:28px;border-radius:14px;background:#f5f2ec;color:var(--ink2);box-shadow:none}   /* 위 네 칸 탭보다 작게: 보조 버튼 */#vTer .tbar .ic.redtab{flex:none}@media (max-width:480px){#vTer .tbar .hrow{gap:4px}}
+#vTer .tbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;border-bottom:1px solid var(--line)}#vTer .tbar .hrow{gap:6px}#vTer .trow2{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}#vTer .trow2 .btn.on{background:var(--red);color:#fff}
+#vTer .trow3{display:flex;align-items:center;gap:6px;font-size:12px;background:#fff6e0;border:1px solid #ecd9a8;border-radius:10px;padding:5px 8px}#vTer .trow3[hidden]{display:none}#vTer .trow3 .grow{flex:1;min-width:0;color:var(--ink2)}#vTer .trow3 .btn{padding:4px 9px;font-size:12px;height:auto}#vTer .trow3.sim{background:#e9f3ff;border-color:#b9d3f0}#vTer .trow2 .btn{padding:3px 10px;font-size:12px;font-weight:700;min-height:0;height:28px;border-radius:14px;background:#f5f2ec;color:var(--ink2);box-shadow:none}   /* 위 네 칸 탭보다 작게: 보조 버튼 */#vTer .tbar .ic.redtab{flex:none}@media (max-width:480px){#vTer .tbar .hrow{gap:4px}}
 #vTer .tbar b{font-size:16px}#vTer .tbar .btn{padding:7px 9px;white-space:nowrap}#vTer .tsite{min-width:0;flex:1 1 0}#vTer .tsite{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #vTer .tbar .btn{padding:6px 9px;font-size:13px}
 #vTer .tstage{flex:1;position:relative;min-height:200px}
@@ -538,7 +539,9 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 <div id="vTer" hidden>
   <div class="tbar">
     <div class="hrow"><nav class="tabs4"><button type="button" id="terSelf" class="on">선찰지형<small>先察地形</small></button><button type="button" id="terClose">후찰풍세<small>後察風勢</small></button><button type="button" id="terGo1">일시천금<small>一矢千金</small></button><button type="button" id="terGo2">반구제기<small>反求諸己</small></button></nav></div>
-    <div class="trow2"><button class="btn" id="terWx" title="지금 날씨 읽기">📍 날씨 스캔</button><button class="btn" id="ter3d">🧊 3D 보기</button><span id="terSite" class="tsite"></span><button class="btn" id="terElev" hidden>⛰ 고도</button></div>
+    <div class="trow2"><button class="btn" id="terWx" title="지금 날씨 읽기">📍 날씨 스캔</button><button class="btn" id="ter3d">🧊 3D 보기</button><button class="btn" id="terMap" title="지도를 배경으로 깔기">🗺 지도 배경</button><button class="btn" id="terAuto" title="지도 자료로 주변 지형지물 자동 배치">⚡ 자동 배치</button><button class="btn" id="terSim" title="군산 진남정에서 시험해 보기">🧪 진남정 시험</button><span id="terSite" class="tsite"></span><button class="btn" id="terElev" hidden>⛰ 고도</button></div>
+    <div class="trow3" id="terAlignRow" hidden><b>📐 지도 맞추기</b><span class="grow">배치도를 끌어 사대·과녁을 지도에 맞추세요</span><button class="btn" id="terRotL">↺</button><button class="btn" id="terRotR">↻</button><button class="btn red" id="terAlignDone">완료</button></div>
+    <div class="trow3 sim" id="terSimRow" hidden><b>🧪 시험 중</b><span class="grow" id="terSimTxt">군산 진남정 (실제 위치가 아니라 시험용)</span><button class="btn" id="terSimEnd">시험 끝내기</button></div>
   </div>
   <div class="tstage"><canvas id="terCv"></canvas><button class="btn" id="terFit" hidden style="position:absolute;right:8px;bottom:8px;padding:6px 10px;font-size:13px;font-weight:800;box-shadow:0 2px 8px rgba(0,0,0,.18)">⤢ 전체 보기</button></div>
   <div class="tpanel">
@@ -2205,11 +2208,15 @@ $('testBtn').onclick = () => window.startTest && window.startTest();
   const site = () => { const r = siteRaw();
     if (r.key !== curKey) {
       const a = loadAll(), from = curKey && a[curKey], to = a[r.key];
-      if (from && from.features && from.features.length && !(to && to.features && to.features.length)) { a[r.key] = { features: JSON.parse(JSON.stringify(from.features)), elev: null, libName: from.libName }; saveAll(a); REV++; }
+      if (!r.sim && !String(curKey).startsWith('sim-') && from && from.features && from.features.length && !(to && to.features && to.features.length)) { a[r.key] = { features: JSON.parse(JSON.stringify(from.features)), elev: null, libName: from.libName }; saveAll(a); REV++; }
       curKey = r.key; try { localStorage.setItem('gukgung4-terrainCur', curKey); } catch (e) {}
     }
     return r; };
-  const siteRaw = () => {   // 지금 활터: 저장된 활터 → 마지막 날씨 스캔 자리
+  // 시험(시뮬레이션) 활터: 실제로 가지 않아도 그 활터 자리·방향으로 선찰지형을 시험한다
+  let SIM = null; try { SIM = JSON.parse(localStorage.getItem('gukgung4-sim') || 'null'); } catch (e) {}
+  const SIMS = { jinnam: { id: 'jinnam', name: '군산 진남정', lat: 35.9690, lon: 126.7950, bearing: 180 } };   // 최호장군유지 동편, 남북으로 긴 활터 · 사대는 북쪽 → 과녁은 남쪽. 정확한 자리는 지도 맞추기로 고친다
+  const siteRaw = () => {   // 지금 활터: (시험 중이면 시험 활터) → 저장된 활터 → 마지막 날씨 스캔 자리
+    if (SIM) return { key: 'sim-' + SIM.id, name: SIM.name + ' (시험)', lat: SIM.lat, lon: SIM.lon, bearing: SIM.bearing, sim: true };
     const all = ranges(), rg = all.find(g => g.id === S.range) || all.slice().sort((a, b) => (b.used || 0) - (a.used || 0))[0];
     if (rg) return { key: rg.id, name: rg.name, lat: rg.lat, lon: rg.lon, bearing: rg.bearing };
     if (S.site) return { key: 'last', name: S.site.name || '이번 자리', ...S.site };
@@ -2369,6 +2376,7 @@ $('testBtn').onclick = () => window.startTest && window.startTest();
   function drawBase(g, D){
     const { W, H, X, Y, s } = view;
     g.fillStyle = '#c9d4b2'; g.fillRect(0, 0, W, H);
+    drawMap(g);
     const E = D.elev;
     if (E && E.z) {   // 고도 음영: 높을수록 갈색, 낮을수록 짙은 녹색
       const lo = Math.min(...E.z), hi = Math.max(...E.z), rg = Math.max(1, hi - lo);
@@ -2552,6 +2560,104 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
     libSave(all); D.libName = nm; save(D); renderInfo();
     $('vTerLib').hidden = true; toast(ex ? `'${nm}' 지형을 새 배치로 덮어썼습니다` : `'${nm}' 이름으로 지형을 저장했습니다`);
   };
+  // ---------- 지도 배경 (OpenStreetMap) ----------
+  // 활터 자리(사대)를 원점, 화살 방향을 위로 돌려 깐다. 지도와 배치도가 어긋나면 '지도 맞추기'로 옮기고 돌린다 (활터마다 저장)
+  let MAPON = false, ALIGN = false; const TILES = new Map();
+  const adjAll = () => { try { return JSON.parse(localStorage.getItem('gukgung4-mapAdj') || '{}'); } catch (e) { return {}; } };
+  const adjOf = k => adjAll()[k] || { ox: 0, oy: 0, rot: 0 };
+  const adjSet = (k, v) => { const a = adjAll(); a[k] = v; try { localStorage.setItem('gukgung4-mapAdj', JSON.stringify(a)); } catch (e) {} };
+  const geoOK = () => { const s0 = site(); return s0.lat != null && s0.lon != null && s0.bearing != null; };
+  // 위경도 → 배치도 좌표(m): x 오른쪽, y 과녁 쪽
+  const toLane = (lat, lon) => { const s0 = site(), A = adjOf(s0.key), B = (s0.bearing + A.rot) * Math.PI / 180;
+    const e = (lon - s0.lon) * 111320 * Math.cos(s0.lat * Math.PI / 180), n = (lat - s0.lat) * 110540;
+    return { x: e * Math.cos(B) - n * Math.sin(B) + A.ox, y: e * Math.sin(B) + n * Math.cos(B) + A.oy }; };
+  function drawMap(g){
+    if (!MAPON || !geoOK() || !view) return;
+    const s0 = site(), A = adjOf(s0.key), z = view.s > 3.2 ? 19 : 18, n2 = 2 ** z, mpp = 156543.03392 * Math.cos(s0.lat * Math.PI / 180) / n2;
+    const px = (s0.lon + 180) / 360 * 256 * n2, lr = s0.lat * Math.PI / 180, py = (1 - Math.log(Math.tan(lr) + 1 / Math.cos(lr)) / Math.PI) / 2 * 256 * n2;
+    const r = 260 / mpp, tx0 = Math.floor((px - r) / 256), tx1 = Math.floor((px + r) / 256), ty0 = Math.floor((py - r) / 256), ty1 = Math.floor((py + r) / 256);
+    g.save(); g.globalAlpha = 0.82; g.translate(view.X(A.ox), view.Y(A.oy)); g.rotate(-(s0.bearing + A.rot) * Math.PI / 180); const k = view.s * mpp; g.scale(k, k);
+    for (let tx = tx0; tx <= tx1; tx++) for (let ty = ty0; ty <= ty1; ty++) {
+      const key = `${z}/${tx}/${ty}`; let im = TILES.get(key);
+      if (!im) { im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => { trail = null; }; im.onerror = () => { im.bad = true; }; im.src = `https://tile.openstreetmap.org/${key}.png`; TILES.set(key, im); }
+      if (im.complete && im.naturalWidth && !im.bad) g.drawImage(im, tx * 256 - px, ty * 256 - py, 256.6, 256.6);
+    }
+    g.restore();
+    const bad = [...TILES.values()].filter(i => i.bad).length;
+    g.save(); g.font = '600 10px sans-serif'; g.textAlign = 'right'; g.textBaseline = 'bottom'; g.fillStyle = 'rgba(255,255,255,.85)'; const t = bad && !TILES.size ? '' : '© OpenStreetMap';
+    const w0 = g.measureText(t).width + 8; g.fillRect(view.W - w0 - 2, view.H - 16, w0, 14); g.fillStyle = '#333'; g.fillText(t, view.W - 6, view.H - 4); g.restore();
+  }
+  const setMap = on => { MAPON = on; $('terMap').classList.toggle('on', on); if (!on) setAlign(false); trail = null; };
+  const setAlign = on => { ALIGN = on; $('terAlignRow').hidden = !on; if (on) { setTool(null); sel = -1; renderInfo(); } };
+  $('terMap').onclick = () => {
+    if (!geoOK()) { toast('지도를 깔려면 활터 자리와 방향이 필요합니다 — 📍 날씨 스캔을 하거나 🧪 진남정 시험을 눌러 보세요'); return; }
+    if (MAPON && !ALIGN) { setAlign(true); toast('지도를 끌어 사대·과녁을 맞추고 ↺↻로 돌린 뒤 완료를 누르세요'); return; }
+    if (ALIGN) { setMap(false); toast('지도 배경을 껐습니다'); return; }
+    setMap(true); toast('지도 배경을 깔았습니다 — 다시 누르면 지도 맞추기, 한 번 더 누르면 끕니다');
+  };
+  $('terAlignDone').onclick = () => { setAlign(false); toast('지도 맞춤을 저장했습니다 (이 활터에 계속 적용)'); };
+  [['terRotL', -1], ['terRotR', 1]].forEach(([id, d]) => $(id).onclick = () => { const k = site().key, A = adjOf(k); A.rot = Math.round((A.rot + d) * 10) / 10; adjSet(k, A); trail = null; toast(`지도 방향 ${A.rot >= 0 ? '+' : ''}${A.rot}°`); });
+  // 지도 맞추기: 한 손가락으로 끌면 지도가 따라 움직인다
+  let adrag = null;
+  $('terCv').addEventListener('pointerdown', e => { if (!ALIGN || !view) return; const A = adjOf(site().key); adrag = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: A.ox, oy: A.oy }; try { $('terCv').setPointerCapture(e.pointerId); } catch (er) {} e.stopImmediatePropagation(); e.preventDefault(); }, true);
+  $('terCv').addEventListener('pointermove', e => { if (!ALIGN || !adrag || e.pointerId !== adrag.id) return; const k = site().key, A = adjOf(k); A.ox = Math.round((adrag.ox + (e.clientX - adrag.x) / view.s) * 10) / 10; A.oy = Math.round((adrag.oy - (e.clientY - adrag.y) / view.s) * 10) / 10; adjSet(k, A); trail = null; e.stopImmediatePropagation(); }, true);
+  ['pointerup', 'pointercancel'].forEach(t => $('terCv').addEventListener(t, e => { if (ALIGN && adrag) { adrag = null; e.stopImmediatePropagation(); } }, true));
+  // ---------- 지도 자료로 자동 배치 (OpenStreetMap · Overpass) ----------
+  // 건물 → 벽 둘레, 담·울타리 → 벽, 나무줄 → 4 m 간격 나무, 나무 한 그루 → 나무, 숲 → 10 m 간격 나무 덩이. 손으로 그린 것은 그대로 두고 자동 배치한 것만 바꾼다
+  const inBox = p => p.x > -80 && p.x < 80 && p.y > -30 && p.y < LANE + 30;
+  function osmToFeatures(js){
+    const out = [], gid = () => 'o' + Math.random().toString(36).slice(2, 8);
+    const wallLine = (pts, h, g) => { for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y); if (L < 0.5) continue; const n = Math.ceil(L / 10);
+      for (let j = 0; j < n; j++) { const t0 = j / n, t1 = (j + 1) / n, c = { x: a.x + (b.x - a.x) * (t0 + t1) / 2, y: a.y + (b.y - a.y) * (t0 + t1) / 2 }; if (!inBox(c)) continue;
+        out.push({ type: 'building', x: +c.x.toFixed(1), y: +c.y.toFixed(1), r: +(L / n / 2).toFixed(2), h, a: Math.round((Math.atan2(-(b.y - a.y), b.x - a.x) * 180 / Math.PI + 360) % 360), g, wt: 1, src: 'osm' }); } } };
+    const pip = (p, poly) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a.y > p.y) !== (b.y > p.y) && p.x < (b.x - a.x) * (p.y - a.y) / (b.y - a.y) + a.x) c = !c; } return c; };
+    (js.elements || []).forEach(el => {
+      const tg = el.tags || {};
+      if (el.type === 'node') { if (tg.natural === 'tree') { const p = toLane(el.lat, el.lon); if (inBox(p)) out.push({ type: 'forest', x: +p.x.toFixed(1), y: +p.y.toFixed(1), r: 2.5, h: +(parseFloat(tg.height) || 9), a: 0, src: 'osm' }); } return; }
+      const pts = (el.geometry || []).map(q => toLane(q.lat, q.lon)); if (pts.length < 2) return;
+      if (tg.building) { const h = parseFloat(tg.height) || (parseFloat(tg['building:levels']) ? parseFloat(tg['building:levels']) * 3 : 6); wallLine(pts, Math.round(h), gid()); }
+      else if (tg.barrier && /wall|retaining_wall|fence|hedge/.test(tg.barrier)) {
+        if (tg.barrier === 'hedge') { const g = gid(); let lead = 1; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y); for (let d = 0; d < L; d += 3) { const c = { x: a.x + (b.x - a.x) * d / L, y: a.y + (b.y - a.y) * d / L }; if (inBox(c)) out.push({ type: 'forest', x: +c.x.toFixed(1), y: +c.y.toFixed(1), r: 1.5, h: 2, a: 0, g, wt: 1, lead: lead ? 1 : undefined, src: 'osm' }), lead = 0; } } }
+        else wallLine(pts, tg.barrier === 'fence' ? 1.5 : tg.barrier === 'retaining_wall' ? 2 : 2.5, gid());
+      }
+      else if (tg.natural === 'tree_row') { const g = gid(); let lead = 1; for (let i = 1; i < pts.length; i++) { const a = pts[i - 1], b = pts[i], L = Math.hypot(b.x - a.x, b.y - a.y); for (let d = 0; d < L; d += 4) { const c = { x: a.x + (b.x - a.x) * d / L, y: a.y + (b.y - a.y) * d / L }; if (inBox(c)) { out.push({ type: 'forest', x: +c.x.toFixed(1), y: +c.y.toFixed(1), r: 1.5, h: 9, a: 0, g, wt: 1, lead: lead ? 1 : undefined, src: 'osm' }); lead = 0; } } } }
+      else if (tg.natural === 'wood' || tg.landuse === 'forest' || tg.natural === 'scrub') {
+        const xs = pts.map(q => q.x), ys = pts.map(q => q.y), g = gid(); let n = 0, lead = 1, h = tg.natural === 'scrub' ? 3 : 12;
+        for (let x = Math.max(-75, Math.ceil(Math.min(...xs) / 10) * 10); x <= Math.min(75, Math.max(...xs)); x += 10) for (let y = Math.max(-25, Math.ceil(Math.min(...ys) / 10) * 10); y <= Math.min(LANE + 25, Math.max(...ys)); y += 10) {
+          if (Math.abs(x) < 6 && y > -3 && y < LANE + 3) continue;   // 화살 길 위에는 두지 않는다
+          if (n < 150 && pip({ x, y }, pts)) { out.push({ type: 'forest', x, y, r: 5, h, a: 0, g, wt: 1, lead: lead ? 1 : undefined, src: 'osm' }); n++; lead = 0; } }
+      }
+    });
+    out.forEach(f => { if (f.lead === undefined) delete f.lead; });
+    // 무리별 첫 것에 아이콘
+    const seen = new Set(); out.forEach(f => { if (f.g && !seen.has(f.g)) { seen.add(f.g); f.lead = 1; } });
+    return out.slice(0, 450);
+  }
+  $('terAuto').onclick = async () => {
+    if (!geoOK()) { toast('자동 배치에는 활터 자리와 방향이 필요합니다 — 📍 날씨 스캔을 하거나 🧪 진남정 시험을 눌러 보세요'); return; }
+    const s0 = site(), b = $('terAuto'); if (b.disabled) return; b.disabled = true; b.textContent = '⏳ 지도 자료 읽는 중…';
+    const q = `[out:json][timeout:25];(way["building"](around:270,${s0.lat},${s0.lon});way["barrier"~"wall|fence|retaining_wall|hedge"](around:270,${s0.lat},${s0.lon});way["natural"~"tree_row|wood|scrub"](around:270,${s0.lat},${s0.lon});way["landuse"="forest"](around:270,${s0.lat},${s0.lon});node["natural"="tree"](around:270,${s0.lat},${s0.lon}););out geom;`;
+    try {
+      const r = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+      if (!r.ok) throw new Error('http ' + r.status);
+      const fs = osmToFeatures(await r.json()), D = data(), keep = D.features.filter(f => f.src !== 'osm');
+      D.features = keep.concat(fs); save(D); sel = -1; trail = null; renderInfo();
+      const cnt = t => fs.filter(f => f.type === t).length;
+      toast(fs.length ? `지도 자료로 ${fs.length}개를 깔았습니다 (벽 ${cnt('building')} · 나무 ${cnt('forest')}). 빠진 나무줄·담은 손으로 그어 보태세요` : '이 근처 지도 자료에 건물·나무·담이 없습니다 — 🗺 지도 배경을 보며 손으로 그려 주세요');
+      if (typeof runElev === 'function') setTimeout(() => runElev(true), 400);   // 큰 언덕·비탈은 고도 자료로
+    } catch (e) { toast('지도 자료를 받지 못했습니다 — 인터넷 연결을 확인하거나 잠시 뒤 다시 눌러 주세요'); }
+    finally { b.disabled = false; b.textContent = '⚡ 자동 배치'; }
+  };
+  // ---------- 시험(시뮬레이션): 군산 진남정 ----------
+  const simUI = () => { $('terSimRow').hidden = !SIM; $('terSim').classList.toggle('on', !!SIM); if (SIM) $('terSimTxt').textContent = `${SIM.name} · 화살 방향 ${SIM.bearing}° (남쪽) · 실제 위치가 아닌 시험`; };
+  $('terSim').onclick = () => {
+    if (SIM) { toast('이미 진남정 시험 중입니다 — 끝내려면 시험 끝내기'); return; }
+    SIM = SIMS.jinnam; try { localStorage.setItem('gukgung4-sim', JSON.stringify(SIM)); } catch (e) {}
+    REV++; st = site(); sel = -1; trail = null; parts = []; simUI(); setMap(true); renderInfo(); syncSliders(); renderWxCard();
+    toast('군산 진남정 자리로 시험을 시작합니다 — 지도와 사대·과녁이 어긋나면 🗺를 한 번 더 눌러 맞추고, ⚡ 자동 배치를 눌러 보세요');
+  };
+  $('terSimEnd').onclick = () => { SIM = null; try { localStorage.removeItem('gukgung4-sim'); } catch (e) {} REV++; st = site(); sel = -1; trail = null; parts = []; simUI(); setMap(false); renderInfo(); syncSliders(); renderWxCard(); toast('시험을 끝냈습니다 — 원래 활터 배치로 돌아왔습니다'); };
+  simUI();
   // 내보내기용 선찰지형 그림: 지형지물과 바람결(지형을 지나며 휘고 약해지는 흐름선)
   window.terrainImage = (W, H) => {
     const D = loadAll()[site().key] || { features: [] }, keepV = view, keepZ = { ...ZM };
@@ -2603,6 +2709,7 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
     if (tsw && tsw.id !== e.pointerId) { tsw = null; return; }   /* 두 번째 손가락(확대)이면 넘기기 취소 */
     tsw = null; if (!$('vTerLib').hidden || !$('vTerIntro').hidden || !$('vTerAsk').hidden) return;
     if (e.target === cv) {
+      if (ALIGN) return;   /* 지도 맞추는 중에는 넘기지 않는다 */
       const r = cv.getBoundingClientRect();
       if (e.clientX >= r.right - 28) { tsw = { id: e.pointerId, x: e.clientX, y: e.clientY, t: Date.now(), edge: true }; e.stopImmediatePropagation(); return; }
       // 배치도 위: 놓기 도구를 고르지 않았고, 지형지물이 아닌 빈 곳이고, 확대 안 한 상태면 옆으로 밀어 넘기기
@@ -2760,7 +2867,7 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   // 고도: Open-Meteo 고도 자료(약 90 m 간격, 인증키 필요 없음)로 활터 둘레 9×9 점
   // 고도 스캔도 먼저 이 자리에 저장한 지형이 있으면 불러올지 묻고 나서 고도를 읽는다
   $('terElev').onclick = () => { if ($('terElev').disabled) return; window.askTerrain ? window.askTerrain(runElev) : runElev(); };
-  const runElev = async () => {
+  const runElev = async (quiet) => {   // quiet: 자동 배치 뒤 조용히 (알림을 덮어쓰지 않게)
     if (st.lat == null || st.bearing == null) { toast('날씨 스캔에서 과녁 방향을 재야 고도를 불러올 수 있습니다'); return; }
     const n = 9, step = 30, x0 = -120, y0 = -50, b = st.bearing * Math.PI / 180, lats = [], lons = [];
     for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
@@ -2773,8 +2880,8 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
       const z = j.elevation; if (!Array.isArray(z) || z.length !== n * n) throw 0;
       const D = data(); D.elev = { n, step, x0, y0, z, mean: z.reduce((a, c) => a + c, 0) / z.length };
       D.elev.lane0 = elevAt(D.elev, 0, 0); D.elev.lane1 = elevAt(D.elev, 0, LANE); save(D); renderInfo();
-      const d = D.elev.lane1 - D.elev.lane0; toast(`고도를 불러왔습니다 — 과녁이 사대보다 ${Math.abs(d).toFixed(1)} m ${d >= 0 ? '높음' : '낮음'}`);
-    } catch (e) { toast('고도를 불러오지 못했습니다. 인터넷을 확인해 주세요'); }
+      const d = D.elev.lane1 - D.elev.lane0; if (quiet === true) { const tm = $('terMsg'); if (tm) tm.textContent += ` · 고도: 과녁이 사대보다 ${Math.abs(d).toFixed(1)} m ${d >= 0 ? '높음' : '낮음'}`; return; } toast(`고도를 불러왔습니다 — 과녁이 사대보다 ${Math.abs(d).toFixed(1)} m ${d >= 0 ? '높음' : '낮음'}`);
+    } catch (e) { if (quiet !== true) toast('고도를 불러오지 못했습니다. 인터넷을 확인해 주세요'); }
     $('terElev').disabled = false; $('terElev').textContent = '⛰ 고도';
   };
   $('terBtn').onclick = () => window.openTerrain();
