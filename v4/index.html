@@ -1609,6 +1609,7 @@ function path3(hit, apex, bend){
   for (let i = 0; i <= 50; i++) { const t = i / 50, p = A.clone().lerp(B, t); p.y += 4 * apex * t * (1 - t) + bend.y * t * (1 - t); p.z += bend.z * t * (1 - t); pts.push(p); }
   return pts;
 }
+var WALLT = 0.08;   // 벽 두께 = 길이 반의 8% (10 m 벽이면 약 0.8 m). 3D와 선찰지형이 함께 쓴다
 // 3D 지형지물: 지형 창에 놓은 나무·장애물·높은 지형·낮은 지형을 같은 자리에 세운다 (3D x = 사대에서 거리, z = 오른쪽)
 function terrain3(f, feats){
   const M = c => new THREE.MeshLambertMaterial({ color: c }), g = new THREE.Group(), r = f.r || 5, h = f.h || 5;
@@ -2309,7 +2310,6 @@ $('testBtn').onclick = () => window.startTest && window.startTest();
     for (let y = 20; y < LANE; y += 40) g.fillText(`${y} m`, X(0) + 22, Y(y) + 3);
   }
 const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
-const WALLT = 0.08;   // 벽 두께 = 길이 반의 8% (10 m 벽이면 약 0.8 m)
   function handlePos(f){   // 각도 손잡이: 담·건물은 긴 쪽 끝, 골짜기는 골 끝
     const { X, Y, s } = view, a = (f.a || 0) * Math.PI / 180, L = Math.max(f.r * s, 14) + 22;
     return f.type === 'valley' ? { x: X(f.x) + L * Math.sin(a), y: Y(f.y) - L * Math.cos(a) } : { x: X(f.x) + L * Math.cos(a), y: Y(f.y) + L * Math.sin(a) };
