@@ -2888,7 +2888,7 @@ renderHits();
     // 머리
     g.fillStyle = '#c62828'; g.font = '900 26px sans-serif'; g.textBaseline = 'top'; g.fillText('습사기록', PAD, 16); const tW = g.measureText('습사기록').width;
     g.fillStyle = '#2b2620'; g.font = '800 17px sans-serif'; g.fillText(`${dt.getFullYear()}. ${dt.getMonth() + 1}. ${dt.getDate()} (${'일월화수목금토'[dt.getDay()]})`, PAD + tW + 16, 22);
-    const L = S.wx, wx = L ? `${L.range ? L.range + ' · ' : ''}${(L.time || '').slice(11, 16)} 날씨 · ${DIR16n(L.dir)}풍 ${fmt(L.v)} m/s${L.gust != null ? ` (돌풍 ${fmt(L.gust)})` : ''} · 활터 기준 ${S.w.x < 0 ? '맞바람' : '순바람'} ${fmt(Math.abs(S.w.x))} · ${S.w.z > 0 ? '좌' : '우'}측풍 ${fmt(Math.abs(S.w.z))} m/s` : '날씨 스캔 전 (직접 맞춘 바람)';
+    const L = S.wx, wx = L ? `${L.range && !/^(이번 자리|기본 활터)$/.test(L.range) ? L.range + ' · ' : ''}${(L.time || '').slice(11, 16)} 날씨 · ${DIR16n(L.dir)}풍 ${fmt(L.v)} m/s${L.gust != null ? ` (돌풍 ${fmt(L.gust)})` : ''} · 활터 기준 ${S.w.x < 0 ? '맞바람' : '순바람'} ${fmt(Math.abs(S.w.x))} · ${S.w.z > 0 ? '좌' : '우'}측풍 ${fmt(Math.abs(S.w.z))} m/s` : '날씨 스캔 전 (직접 맞춘 바람)';
     g.font = '13px sans-serif'; g.fillStyle = '#6b6258'; wrap(g, wx, W - PAD * 2).slice(0, 2).forEach((l, i) => g.fillText(l, PAD, 52 + i * 17));
     // 두 그림: 선찰지형 바람 | 오늘의 표
     // 기압 상태 · 공기밀도 (그날 표에 반영된 값)
