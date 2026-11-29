@@ -1,6 +1,6 @@
 // 오늘의바람(v4) 오프라인 작동용 서비스 워커
 // 새 버전을 올릴 때 VERSION 숫자를 바꾸면 쓰는 사람들 기기에서도 새 파일로 바뀝니다.
-const VERSION = 'gukgung4-v30';
+const VERSION = 'gukgung4-v31';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 const CDN = [
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
@@ -23,7 +23,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
-  if (new URL(req.url).hostname.endsWith('open-meteo.com')) return;   // 날씨는 늘 새로 받는다
+  if (new URL(req.url).hostname.endsWith('open-meteo.com')) return;
+  if (/\.mp4$/.test(new URL(req.url).pathname)) return;   // 설명서 영상은 브라우저가 직접 (아이폰 영상 재생은 부분 요청이 필요)   // 날씨는 늘 새로 받는다
   if (req.mode === 'navigate') {   // 페이지: 인터넷이 되면 최신, 안 되면 저장본
     e.respondWith((async () => {
       try { const r = await fetch(req); const c = await caches.open(VERSION); c.put('./index.html', r.clone()); return r; }
