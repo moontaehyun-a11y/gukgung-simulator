@@ -140,9 +140,9 @@ input[type=range]{touch-action:pan-y}
 .nudge{touch-action:none}   /* 길게 누르기(연속 이동) 도중 화면이 끌려가 끊기지 않게 */
 .veil,.sheet,#tut{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
-.pages{position:absolute;inset:0;display:flex;width:200%;transition:transform .28s ease}
-.page{position:relative;width:50%;height:100%;flex:none;overflow:hidden}
-#pg2{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pages{position:absolute;inset:0;display:flex;width:300%;transition:transform .28s ease}
+.page{position:relative;width:33.3334%;height:100%;flex:none;overflow:hidden}
+#pg2,#pg3{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .sj{max-width:560px;margin:0 auto;padding:14px 12px calc(20px + env(safe-area-inset-bottom))}
 .sj-h{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}
 .sj-h b{font-size:17px}
@@ -259,6 +259,20 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 #mag .mdot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);display:none;pointer-events:none}
 #mag .mdot.h{background:#123d8a}#mag .mdot.x{background:#a8402c}
 #mag .ml{color:#fff;font-size:14px;font-weight:700;min-height:1.3em}
+.bg .sj-h b{font-size:18px}.bgsub{font-size:12.5px;color:var(--ink2);margin:-4px 0 8px}
+.bgsaved{font-size:12px;color:var(--ink2)}
+.bgctx{font-size:12.5px;background:#f5f2ec;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:10px;line-height:1.45}
+.bgctx:empty{display:none}
+.bgf{margin-bottom:9px}.bgf label{display:block;font-weight:800;font-size:14px;margin-bottom:4px}
+.bgf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:15px;line-height:1.45;background:#fff;color:var(--ink);resize:vertical;min-height:58px}
+.bgf textarea:focus{outline:2px solid var(--red);outline-offset:0;border-color:transparent}
+.bgchips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.bgchips button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--ink)}
+.bgh{font-size:15px;margin:16px 0 8px}.bgh span{font-weight:600;color:var(--ink2);font-size:13px}
+.bgn{border:1px solid var(--line);border-radius:12px;background:#fff;padding:9px 11px;margin-bottom:8px}
+.bgn .hd{display:flex;align-items:center;gap:6px}.bgn .hd b{font-size:14.5px}.bgn .hd small{color:var(--ink2);font-size:12px}
+.bgn .bd{font-size:13.5px;line-height:1.5;margin-top:5px;white-space:pre-wrap;word-break:break-word}.bgn .bd i{font-style:normal;font-weight:800;color:var(--ink2)}
+.bgn .act{display:flex;gap:6px;margin-top:7px;justify-content:flex-end}.bgn .act .btn{padding:5px 10px;font-size:12.5px}
+.bgn.clip .bd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sjtip{margin:2px 0 8px;padding:8px 10px;border-radius:10px;background:#fff4dc;border:1px solid #f0d49a;font-size:13px;line-height:1.4}
 #mag .mzs{display:flex;gap:10px;width:min(88vw,calc(62vh * 50 / 60))}
 #mag .mz{flex:1;text-align:center;padding:10px 6px;border-radius:12px;border:2px dashed rgba(255,255,255,.75);color:#fff;font-size:12.5px;line-height:1.35}
@@ -323,6 +337,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
   <button class="ic redtab" id="terBtn" aria-label="선찰지형" title="선찰지형" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:64px;white-space:nowrap;letter-spacing:-.3px">선찰지형</button>
   <button class="ic" id="b3d" hidden aria-label="바람 3D 보기" title="바람 3D 보기" style="font-size:13px;font-weight:800">3D</button>
   <button class="ic redtab" id="pgBtn" aria-label="표잡기·일시천금 바꾸기" title="표잡기 ↔ 일시천금" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:44px;white-space:nowrap;letter-spacing:-.3px">일시천금</button>
+  <button class="ic redtab" id="bgBtn" aria-label="반구제기" title="반구제기" style="font-size:12.5px;font-weight:800;padding:0 9px;width:auto;min-width:44px;white-space:nowrap;letter-spacing:-.3px">반구제기</button>
   <button class="ic" id="persBtn" aria-label="개인 기준" title="개인 기준">⚙</button>
   </div>
   <div class="wxcard" id="wxCard"></div>
@@ -365,6 +380,21 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <div class="row" style="margin-top:10px"><button class="btn" id="sjUndo">↶ 마지막 칸 지우기</button><span class="grow"></span><button class="btn" id="sjClr">습사 지우기</button></div>
       <div class="row" style="margin-top:10px"><button class="btn grow" id="calOpen">📅 기록 달력</button></div>
       <div class="hint" style="margin-top:6px">습사는 기록할 때마다 이 기기에 날짜별로 자동 저장됩니다.</div>
+    </div>
+  </div>
+  <div class="page" id="pg3">
+    <div class="sj bg">
+      <div class="sj-h"><b id="bgDate"></b><span class="grow"></span><span id="bgSaved" class="bgsaved"></span></div>
+      <div class="bgsub">反求諸己 — 화살이 빗나가면 과녁을 탓하지 않고 나를 돌아본다</div>
+      <div class="bgctx" id="bgCtx"></div>
+      <div class="bgf"><label>👍 잘된 점</label><textarea id="bgGood" rows="3" placeholder="예) 만작에서 충분히 버티고 발시가 깨끗했다"></textarea></div>
+      <div class="bgf"><label>🔧 아쉬운 점 · 잘못된 점</label><textarea id="bgBad" rows="3" placeholder="예) 바람 셀 때 줌손이 밀려 좌측으로 빠졌다"></textarea></div>
+      <div class="bgf"><label>🏹 연습한 내용</label><textarea id="bgPrac" rows="3" placeholder="예) 빈 활 당기기 30회, 5순 습사, 호흡 맞추기"></textarea></div>
+      <div class="bgf"><label>🎯 다음에 할 것</label><textarea id="bgNext" rows="2" placeholder="예) 깍지손 떼는 순간 손목 힘 빼기"></textarea></div>
+      <div class="bgchips" id="bgChips"></div>
+      <h3 class="bgh">지난 반구제기 <span id="bgCount"></span></h3>
+      <input class="field" id="bgFind" placeholder="🔍 지난 노트에서 찾기 (예: 줌손)" style="width:100%;box-sizing:border-box;margin-bottom:8px">
+      <div id="bgList"></div>
     </div>
   </div>
   </div></div>
@@ -1785,7 +1815,7 @@ function renderSheet(){
     S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true };
     saveS(); renderSheet(); renderHits(); draw();
   });
-  $('pgBtn').textContent = curPage ? '후찰풍세' : '일시천금'; $('hTitle').textContent = curPage ? '일시천금' : '후찰풍세';
+  { const others = [0, 1, 2].filter(i => i !== curPage); $('pgBtn').textContent = PAGE_NAMES[others[0]]; $('bgBtn').textContent = PAGE_NAMES[others[1]]; $('pgBtn').onclick = () => goPage(others[0]); $('bgBtn').onclick = () => goPage(others[1]); $('hTitle').textContent = PAGE_NAMES[curPage]; }
 }
 
 // 습사 칸을 누르고 있으면: 그 칸의 과녁과 둘레가 크게 떠오르고, 손가락을 옮겨 맞은 자리에 놓은 뒤 떼면 기록된 뒤 다시 작아진다.
@@ -1904,20 +1934,25 @@ if (S.date !== today()) { if (S.date) { const had = sheetStats(S.sheet).shots, o
 
 // 화면 넘기기: 옆으로 밀기(스와이프) 또는 위 「습사」 버튼
 let curPage = 0;
+const PAGE_NAMES = ['후찰풍세', '일시천금', '반구제기'];   // 밀어서 넘기는 순서: (선찰지형) · 후찰풍세 · 일시천금 · 반구제기
 function goPage(n){
-  curPage = n; $('pages').style.transform = `translateX(${n ? -50 : 0}%)`;
-  $('persBtn').hidden = n === 1;   // 습사 화면에서는 개인 기준(⚙) 버튼을 숨긴다
-  if (n === 1 && !$('vPers').hidden) closePers();
+  n = Math.max(0, Math.min(2, n));
+  if (curPage === 2 && n !== 2 && window.bgFlush) window.bgFlush();
+  curPage = n; $('pages').style.transform = `translateX(${-n * 33.3334}%)`;
+  $('persBtn').hidden = n !== 0;   // 과녁 화면에서만 개인 기준(⚙)
+  if (n !== 0 && !$('vPers').hidden) closePers();
+  if (n === 2) { window.bgRender && window.bgRender(); $('hitAsk').hidden = true; }
   if (n === 1) { renderSheet(); $('hitAsk').hidden = true; } else { renderHits(); draw(); }
   renderSheet();
 }
-$('pgBtn').onclick = () => goPage(curPage ? 0 : 1);
+$('pgBtn').onclick = () => goPage(curPage === 0 ? 1 : 0);
+$('bgBtn').onclick = () => goPage(curPage === 2 ? 1 : 2);
 let sw = null;
-$('pages').addEventListener('pointerdown', e => { if (e.target.closest('button,input,.sheet') || (pickOn && e.target === cv)) { sw = null; return; } sw = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
+$('pages').addEventListener('pointerdown', e => { if (e.target.closest('button,input,textarea,.sheet') || (pickOn && e.target === cv)) { sw = null; return; } sw = { x: e.clientX, y: e.clientY, t: Date.now() }; }, true);
 $('pages').addEventListener('pointerup', e => {
   const s = sw; sw = null; if (!s) return;
   const dx = e.clientX - s.x, dy = e.clientY - s.y;
-  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - s.t < 700) { if (dx > 0 && curPage === 0 && window.openTerrain) window.openTerrain(); else goPage(dx < 0 ? 1 : 0); }   // 순서: 선찰지형 ← 후찰풍세 → 일시천금
+  if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.8 && Date.now() - s.t < 700) { if (dx > 0 && curPage === 0 && window.openTerrain) window.openTerrain(); else goPage(curPage + (dx < 0 ? 1 : -1)); }   // 순서: 선찰지형 ← 후찰풍세 → 일시천금 → 반구제기
 }, true);
 
 
@@ -2693,6 +2728,75 @@ $('guideBtn').style.opacity = guide ? 1 : 0.55;
 // 앱을 열면 늘 ①부터: 날씨를 읽을지 묻는다 (오늘 값은 남아 있어 아니오를 누르면 그대로 이어서)
 setStep(2);   // 날씨 읽기는 위쪽 📍 날씨 버튼으로 (선택)
 renderHits();
+// ---------- 반구제기: 활쏘기를 돌아보는 노트 (날짜별 한 장, 쓰는 대로 자동 저장) ----------
+(() => {
+  const KEY = 'gukgung4-notes';
+  const F = [['good', 'bgGood', '👍 잘된 점'], ['bad', 'bgBad', '🔧 아쉬운 점'], ['prac', 'bgPrac', '🏹 연습'], ['next', 'bgNext', '🎯 다음']];
+  const all = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const put = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch (e) { toast('저장 공간이 부족해 노트를 저장하지 못했습니다'); return false; } };
+  const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  const nice = k => { const [y, m, d] = k.split('-').map(Number), dt = new Date(y, m - 1, d); return `${m}월 ${d}일 (${'일월화수목금토'[dt.getDay()]})`; };
+  const esc = t => String(t || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+  let day = ymd(new Date()), timer = null, lastFocus = null, armed = null;
+  const ctxNow = () => {   // 그날 기록과 날씨를 노트에 함께 남긴다 (나중에 돌아볼 때 참고)
+    const sum = ($('sjSum') && $('sjSum').textContent || '').trim(), wx = ($('wxCard') && $('wxCard').innerText || '').replace(/\s+/g, ' ').trim();
+    return [sum ? `🎯 ${sum}` : '', wx && S.wx ? `🌬 ${wx}` : ''].filter(Boolean).join('  ·  ');
+  };
+  const cur = () => all().find(n => n.date === day);
+  function flush(){
+    clearTimeout(timer); timer = null;
+    const v = {}; F.forEach(([k, id]) => v[k] = $(id).value.trim());
+    const a = all(), i = a.findIndex(n => n.date === day), empty = F.every(([k]) => !v[k]);
+    if (empty) { if (i >= 0) { a.splice(i, 1); put(a); } $('bgSaved').textContent = ''; renderList(); return; }
+    const n = { ...(i >= 0 ? a[i] : { id: 'n' + Date.now().toString(36), date: day }), ...v, ctx: day === ymd(new Date()) ? (ctxNow() || (i >= 0 ? a[i].ctx : '')) : (i >= 0 ? a[i].ctx : ''), t: Date.now() };
+    if (i >= 0) a[i] = n; else a.push(n);
+    if (put(a)) { const d = new Date(); $('bgSaved').textContent = `✓ 저장됨 ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; }
+    renderList();
+  }
+  window.bgFlush = () => { if (timer) flush(); };
+  function load(k){
+    if (timer) flush(); day = k; const n = cur();
+    F.forEach(([key, id]) => $(id).value = n ? n[key] || '' : '');
+    $('bgDate').textContent = `${nice(day)} 반구제기${day === ymd(new Date()) ? '' : ' (지난 노트 고치는 중)'}`;
+    $('bgSaved').textContent = n ? '✓ 저장됨' : '';
+    const c = day === ymd(new Date()) ? ctxNow() : (n && n.ctx) || '';
+    $('bgCtx').innerHTML = c ? esc(c) : '';
+    renderList();
+  }
+  function renderList(){
+    const q = $('bgFind').value.trim(), a = all().filter(n => n.date !== day).sort((x, y) => x.date < y.date ? 1 : -1);
+    const L0 = q ? a.filter(n => F.some(([k]) => (n[k] || '').includes(q)) || (n.ctx || '').includes(q)) : a;
+    $('bgCount').textContent = a.length ? `${a.length}장` : '';
+    $('bgList').innerHTML = L0.length ? L0.map(n => `<div class="bgn clip" data-d="${n.date}"><div class="hd"><b>${nice(n.date)}</b><span class="grow"></span><small>${n.ctx ? esc(n.ctx.split('  ·  ')[0]) : ''}</small></div>
+      <div class="bd">${F.filter(([k]) => n[k]).map(([k, , lab]) => `<i>${lab}</i> ${esc(n[k])}`).join('\n')}</div>
+      <div class="act"><button class="btn" data-a="more">펼치기</button><button class="btn" data-a="edit">고치기</button><button class="btn" data-a="del">지우기</button></div></div>`).join('')
+      : `<p class="hint">${q ? '찾는 말이 들어간 노트가 없습니다.' : '아직 지난 노트가 없습니다. 활을 쏜 날마다 한 장씩 쌓입니다.'}</p>`;
+    if (day !== ymd(new Date())) $('bgList').insertAdjacentHTML('afterbegin', '<button class="btn" id="bgToday" style="width:100%;margin-bottom:8px">↩ 오늘 노트로 돌아가기</button>');
+    const bt = $('bgToday'); if (bt) bt.onclick = () => { load(ymd(new Date())); $('pg3').scrollTop = 0; };
+    $('bgList').querySelectorAll('.bgn').forEach(card => card.querySelectorAll('button').forEach(b => b.onclick = () => {
+      const d = card.dataset.d;
+      if (b.dataset.a === 'more') { card.classList.toggle('clip'); b.textContent = card.classList.contains('clip') ? '펼치기' : '접기'; return; }
+      if (b.dataset.a === 'edit') { load(d); $('pg3').scrollTop = 0; return; }
+      if (armed !== b) { armed = b; b.textContent = '한 번 더'; setTimeout(() => { if (armed === b) { armed = null; if (b.isConnected) b.textContent = '지우기'; } }, 2500); return; }
+      armed = null; put(all().filter(n => n.date !== d)); toast(`${nice(d)} 노트를 지웠습니다`); renderList();
+    }));
+  }
+  F.forEach(([, id]) => { const t = $(id); t.addEventListener('input', () => { $('bgSaved').textContent = '쓰는 중…'; clearTimeout(timer); timer = setTimeout(flush, 800); }); t.addEventListener('focus', () => lastFocus = t); t.addEventListener('blur', () => { if (timer) flush(); }); });
+  // 자주 쓰는 말: 누르면 마지막으로 쓰던 칸에 #말 을 넣는다 (나중에 찾기 쉽게)
+  const CH = ['줌손', '깍지손', '만작', '발시', '호흡', '자세', '시선', '바람 읽기', '표 조정', '집중'];
+  $('bgChips').innerHTML = CH.map(c => `<button type="button" data-c="${c}">#${c}</button>`).join('');
+  $('bgChips').querySelectorAll('button').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = () => {
+    const t = lastFocus || $('bgBad'), tag = `#${b.dataset.c} `, p0 = t.selectionStart ?? t.value.length;
+    const pre = t.value.slice(0, p0), sp = pre && !/\s$/.test(pre) ? ' ' : '';
+    t.value = pre + sp + tag + t.value.slice(t.selectionEnd ?? p0); const np = (pre + sp + tag).length; t.focus(); try { t.setSelectionRange(np, np); } catch (e) {}
+    t.dispatchEvent(new Event('input'));
+  }; });
+  $('bgFind').addEventListener('input', renderList);
+  window.bgRender = () => { const today = ymd(new Date()); if (day !== today && !cur()) day = today; load(day); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden && timer) flush(); });
+  load(day);
+})();
+
 renderSheet();
 }
 </script>
