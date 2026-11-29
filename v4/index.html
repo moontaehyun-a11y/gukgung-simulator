@@ -71,7 +71,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 .tog{font-size:12.5px;padding:7px 10px;min-height:36px}
 .tog.on{background:var(--ink);color:#fff;border-color:var(--ink)}
 /* 모달·시트 */
-.veil{position:fixed;left:0;right:0;top:0;height:100vh;height:var(--vvh,100dvh);background:rgba(20,16,12,.45);display:flex;align-items:flex-start;justify-content:center;z-index:40;padding:calc(var(--hh) + 12px + env(safe-area-inset-top)) 12px 12px}
+.veil{position:fixed;left:0;right:0;top:var(--vvt,0px);height:100vh;height:var(--vvh,100dvh);background:rgba(20,16,12,.45);display:flex;align-items:flex-start;justify-content:center;z-index:40;padding:calc(var(--hh) + 12px + env(safe-area-inset-top)) 12px 12px}
 /* 창은 화면 위쪽(정보줄 바로 아래)에 붙여 연다: 브라우저가 높이를 잘못 알려 줘도 위가 잘리지 않게 */
 .veil[hidden]{display:none}
 .sheet{background:var(--paper);border-radius:16px;padding:16px;width:min(460px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;box-shadow:0 20px 50px rgba(0,0,0,.3)}
@@ -2536,9 +2536,10 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
       tlNameSync();
     }
     libRender(); $('vTerLib').hidden = false;
-    if (saveMode) setTimeout(() => { try { $('tlName').focus(); } catch (e) {} }, 60);
+    if (saveMode) { $('vTerLib').scrollTop = 0; $('vTerLib').querySelector('.sheet').scrollTop = 0; }
   }
   $('tlName').oninput = tlNameSync;
+  $('tlName').addEventListener('focus', () => { const keep = () => { setVVH && setVVH(); const sh = $('vTerLib').querySelector('.sheet'); if (sh) sh.scrollTop = 0; }; [100, 350, 700].forEach(t => setTimeout(keep, t)); });   // 키보드가 올라와도 이름 칸이 화면 위로 밀려 사라지지 않게
   $('terSave').onclick = () => { if (!data().features.length) { toast('먼저 지형지물을 놓아 주세요'); return; } openLib(true); };
   $('terLoad').onclick = () => openLib(false);
   $('tlCancel').onclick = $('tlCancel2').onclick = () => $('vTerLib').hidden = true;
@@ -2787,8 +2788,8 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   $('ter3d').onclick = () => { open3d(); };   // 지형 창 위로 3D가 열리고, 닫으면 지형 창으로 돌아온다
 })();
 // 안드로이드 브라우저는 주소창·아래 메뉴가 나타났다 사라지며 보이는 높이가 바뀐다 → 실제 보이는 높이로 창 크기를 맞춘다
-function setVVH(){ const h = (window.visualViewport && window.visualViewport.height) || window.innerHeight; document.documentElement.style.setProperty('--vvh', h + 'px'); }
-setVVH(); window.addEventListener('resize', setVVH); if (window.visualViewport) window.visualViewport.addEventListener('resize', setVVH);
+function setVVH(){ const vv = window.visualViewport, h = (vv && vv.height) || window.innerHeight; document.documentElement.style.setProperty('--vvh', h + 'px'); document.documentElement.style.setProperty('--vvt', ((vv && vv.offsetTop) || 0) + 'px'); }
+setVVH(); window.addEventListener('resize', setVVH); if (window.visualViewport) { window.visualViewport.addEventListener('resize', setVVH); window.visualViewport.addEventListener('scroll', setVVH); }   // 키보드가 올라오면 보이는 화면에 맞춰 창 위치를 옮긴다
 // ---------- 공통 ----------
 function toast(m){
   // 선찰지형 화면에서는 배치도를 가리지 않게 아래 패널의 안내 줄에 띄운다
