@@ -264,7 +264,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 .bgctx{font-size:12.5px;background:#f5f2ec;border:1px solid var(--line);border-radius:10px;padding:7px 10px;margin-bottom:10px;line-height:1.45}
 .bgctx:empty{display:none}
 .bgf{margin-bottom:9px}.bgf label{display:block;font-weight:800;font-size:14px;margin-bottom:4px}
-.bgf textarea{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:15px;line-height:1.45;background:#fff;color:var(--ink);resize:vertical;min-height:58px}
+.bgf textarea{min-height:190px;width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:10px;padding:9px 10px;font:inherit;font-size:15px;line-height:1.45;background:#fff;color:var(--ink);resize:vertical;min-height:58px}
 .bgf textarea:focus{outline:2px solid var(--red);outline-offset:0;border-color:transparent}
 .bgchips{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 6px}.bgchips button{border:1px solid var(--line);background:#fff;border-radius:16px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--ink)}
 .bgh{font-size:15px;margin:16px 0 8px}.bgh span{font-weight:600;color:var(--ink2);font-size:13px}
@@ -283,6 +283,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 #vTer[hidden]{display:none}
 .tmsg{margin:0 0 6px;padding:6px 10px;min-height:calc(2.7em + 12px);box-sizing:border-box;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-radius:8px;background:#fbefed;border:1px solid #efc9c4;color:#7a1f17;font-size:13px;font-weight:700;line-height:1.35;transition:background .3s}.tmsg.flash{background:#f6d6d1}.tmsg.idle{background:#f5f2ec;border-color:var(--line);color:var(--ink2);font-weight:600}
 #vTerLib{z-index:70;padding-top:calc(16px + env(safe-area-inset-top))}
+#vExp{z-index:75}
 #vTerIntro{z-index:72;background:rgba(20,16,12,.25);align-items:flex-end;justify-content:center;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}#vTerIntro .sheet{width:100%;box-shadow:0 -4px 22px rgba(0,0,0,.22)}
 #vTerAsk{z-index:72;background:transparent;align-items:flex-end;justify-content:center;pointer-events:none;padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
 #vTerAsk .sheet{pointer-events:auto;width:100%;box-shadow:0 -4px 22px rgba(0,0,0,.22)}
@@ -387,14 +388,13 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <div class="sj-h"><b id="bgDate"></b><span class="grow"></span><span id="bgSaved" class="bgsaved"></span></div>
       <div class="bgsub">反求諸己 — 화살이 빗나가면 과녁을 탓하지 않고 나를 돌아본다</div>
       <div class="bgctx" id="bgCtx"></div>
-      <div class="bgf"><label>👍 잘된 점</label><textarea id="bgGood" rows="3" placeholder="예) 만작에서 충분히 버티고 발시가 깨끗했다"></textarea></div>
-      <div class="bgf"><label>🔧 아쉬운 점 · 잘못된 점</label><textarea id="bgBad" rows="3" placeholder="예) 바람 셀 때 줌손이 밀려 좌측으로 빠졌다"></textarea></div>
-      <div class="bgf"><label>🏹 연습한 내용</label><textarea id="bgPrac" rows="3" placeholder="예) 빈 활 당기기 30회, 5순 습사, 호흡 맞추기"></textarea></div>
-      <div class="bgf"><label>🎯 다음에 할 것</label><textarea id="bgNext" rows="2" placeholder="예) 깍지손 떼는 순간 손목 힘 빼기"></textarea></div>
+      <div class="bgf"><textarea id="bgText" rows="9" placeholder="오늘 활을 내며 든 생각을 자유롭게 적어 보세요.&#10;잘된 것, 아쉬웠던 것, 어떻게 연습했는지, 다음에 해 볼 것…"></textarea></div>
       <div class="bgchips" id="bgChips"></div>
       <h3 class="bgh">지난 반구제기 <span id="bgCount"></span></h3>
       <input class="field" id="bgFind" placeholder="🔍 지난 노트에서 찾기 (예: 줌손)" style="width:100%;box-sizing:border-box;margin-bottom:8px">
       <div id="bgList"></div>
+      <button class="btn red" id="bgExport" style="width:100%;margin-top:14px;padding:12px;font-size:15px;font-weight:800">📸 오늘 습사 내보내기 (이미지로 저장)</button>
+      <div class="hint" style="margin-top:6px">선찰지형 바람, 오늘의 표 자리, 시수표, 오늘 노트를 한 장의 그림으로 만듭니다.</div>
     </div>
   </div>
   </div></div>
@@ -533,6 +533,14 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
     <h2 id="tlListH" style="margin-top:14px">저장한 지형</h2>
     <div id="tlList"></div>
     <div class="row" id="tlListClose" style="margin-top:8px" hidden><span class="grow"></span><button class="btn" id="tlCancel2">닫기</button></div>
+  </div>
+</div>
+<div class="veil" id="vExp" hidden>
+  <div class="sheet" style="max-width:440px;max-height:92vh;overflow:auto">
+    <h2>오늘 습사 내보내기</h2>
+    <img id="expImg" alt="오늘 습사 그림" style="width:100%;border-radius:10px;border:1px solid var(--line);display:block">
+    <p class="hint" style="margin:8px 0">아이폰: 아래 <b>앨범에 저장</b> → <b>이미지 저장</b>을 누르세요. 그림을 <b>길게 눌러</b> '사진 앱에 추가'로 저장해도 됩니다.</p>
+    <div class="row"><button class="btn red grow" id="expShare">📲 앨범에 저장</button><button class="btn grow" id="expDown">⬇ 내려받기</button><button class="btn" id="expClose">닫기</button></div>
   </div>
 </div>
 <div class="veil" id="vTerIntro" hidden>
@@ -2504,6 +2512,32 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
     libSave(all); D.libName = nm; save(D); renderInfo();
     $('vTerLib').hidden = true; toast(ex ? `'${nm}' 지형을 새 배치로 덮어썼습니다` : `'${nm}' 이름으로 지형을 저장했습니다`);
   };
+  // 내보내기용 선찰지형 그림: 지형지물과 바람결(지형을 지나며 휘고 약해지는 흐름선)
+  window.terrainImage = (W, H) => {
+    const D = loadAll()[site().key] || { features: [] }, keepV = view, keepZ = { ...ZM };
+    const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.scale(2, 2);
+    ZM.k = 1; ZM.cx = 0; ZM.cy = LANE / 2;
+    const xr = 75, y0 = -25, y1 = LANE + 25, s0 = Math.min(W / (2 * xr), H / (y1 - y0)), cx = 0, cy = LANE / 2;
+    view = { W, H, s: s0, X: x => W / 2 + (x - cx) * s0, Y: y => H / 2 - (y - cy) * s0, ix: px => (px - W / 2) / s0 + cx, iy: py => cy - (py - H / 2) / s0 };
+    try {
+      drawBase(g, D); drawCaps(g, D, null); D.features.forEach(f => drawFeature(g, f, false));
+      const w = wind0(), sp = Math.hypot(w.x, w.y);
+      if (sp >= 0.05) {
+        g.lineCap = 'round';
+        for (let sx = -66; sx <= 66; sx += 15) for (let sy = -18; sy <= LANE + 20; sy += 19) {
+          let x = sx + (Math.round(sy / 19) % 2 ? 7 : 0), y = sy; g.lineWidth = 1.7;
+          for (let i = 0; i < 9; i++) { const v = field(x, y, D), vn = Math.hypot(v.x, v.y) || 1, nx = x + v.x / vn * 2.2, ny = y + v.y / vn * 2.2;
+            g.strokeStyle = v.k < 0.75 ? 'rgba(40,100,220,.95)' : v.k > 1.15 ? 'rgba(235,110,10,.95)' : 'rgba(255,255,255,.8)'; g.beginPath(); g.moveTo(view.X(x), view.Y(y)); g.lineTo(view.X(nx), view.Y(ny)); g.stroke(); x = nx; y = ny; }
+          const v = field(x, y, D), vn = Math.hypot(v.x, v.y) || 1, ux = v.x / vn, uy = -v.y / vn, px = view.X(x), pyy = view.Y(y);   // 끝에 작은 화살촉
+          g.fillStyle = g.strokeStyle; g.beginPath(); g.moveTo(px + ux * 3.5, pyy + uy * 3.5); g.lineTo(px - ux * 2 - uy * 2.4, pyy - uy * 2 + ux * 2.4); g.lineTo(px - ux * 2 + uy * 2.4, pyy - uy * 2 - ux * 2.4); g.fill();
+        }
+        g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(4, H - 22, W - 8, 18); g.fillStyle = '#2b2620'; g.font = '700 11px sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left';
+        const tw = window.terrainWind ? window.terrainWind({ x: S.w.x, z: S.w.z }) : null;
+        g.fillText(`열린 곳 ${sp.toFixed(1)}${tw ? ` → 화살길 ${Math.hypot(tw.x, tw.z).toFixed(1)}` : ''} m/s`, 8, H - 13); g.textAlign = 'right'; g.fillStyle = '#2864dc'; g.fillText('약함', W - 40, H - 13); g.fillStyle = '#eb6e0a'; g.fillText('셈', W - 10, H - 13);
+      } else { g.fillStyle = 'rgba(255,255,255,.88)'; g.fillRect(4, H - 22, W - 8, 18); g.fillStyle = '#2b2620'; g.font = '700 11px sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText('바람 없음 (지형만 표시)', 8, H - 13); }
+    } finally { view = keepV; Object.assign(ZM, keepZ); }
+    return c;
+  };
   // 날씨 스캔 뒤: 이 자리(1.5 km 안)나 같은 활터 이름으로 저장한 지형이 있으면 불러올지 묻는다
   window.askTerrain = next => {
     const s0 = site(), p0 = s0.lat != null ? s0 : window.__pos, L0 = libAll();
@@ -2731,7 +2765,9 @@ renderHits();
 // ---------- 반구제기: 활쏘기를 돌아보는 노트 (날짜별 한 장, 쓰는 대로 자동 저장) ----------
 (() => {
   const KEY = 'gukgung4-notes';
-  const F = [['good', 'bgGood', '👍 잘된 점'], ['bad', 'bgBad', '🔧 아쉬운 점'], ['prac', 'bgPrac', '🏹 연습'], ['next', 'bgNext', '🎯 다음']];
+  const F = [['text', 'bgText', '']];   // 한 칸에 자유롭게
+  const OLD = [['good', '👍 잘된 점'], ['bad', '🔧 아쉬운 점'], ['prac', '🏹 연습'], ['next', '🎯 다음']];
+  try { const a0 = JSON.parse(localStorage.getItem(KEY) || '[]'); let ch = false; a0.forEach(n => { if (n.text == null && OLD.some(([k]) => n[k])) { n.text = OLD.filter(([k]) => n[k]).map(([k, l]) => `${l}: ${n[k]}`).join('\n'); OLD.forEach(([k]) => delete n[k]); ch = true; } }); if (ch) localStorage.setItem(KEY, JSON.stringify(a0)); } catch (e) {}   // 예전 네 칸 노트를 한 칸으로
   const all = () => { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
   const put = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch (e) { toast('저장 공간이 부족해 노트를 저장하지 못했습니다'); return false; } };
   const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2768,7 +2804,7 @@ renderHits();
     const L0 = q ? a.filter(n => F.some(([k]) => (n[k] || '').includes(q)) || (n.ctx || '').includes(q)) : a;
     $('bgCount').textContent = a.length ? `${a.length}장` : '';
     $('bgList').innerHTML = L0.length ? L0.map(n => `<div class="bgn clip" data-d="${n.date}"><div class="hd"><b>${nice(n.date)}</b><span class="grow"></span><small>${n.ctx ? esc(n.ctx.split('  ·  ')[0]) : ''}</small></div>
-      <div class="bd">${F.filter(([k]) => n[k]).map(([k, , lab]) => `<i>${lab}</i> ${esc(n[k])}`).join('\n')}</div>
+      <div class="bd">${esc(n.text || '')}</div>
       <div class="act"><button class="btn" data-a="more">펼치기</button><button class="btn" data-a="edit">고치기</button><button class="btn" data-a="del">지우기</button></div></div>`).join('')
       : `<p class="hint">${q ? '찾는 말이 들어간 노트가 없습니다.' : '아직 지난 노트가 없습니다. 활을 쏜 날마다 한 장씩 쌓입니다.'}</p>`;
     if (day !== ymd(new Date())) $('bgList').insertAdjacentHTML('afterbegin', '<button class="btn" id="bgToday" style="width:100%;margin-bottom:8px">↩ 오늘 노트로 돌아가기</button>');
@@ -2786,7 +2822,7 @@ renderHits();
   const CH = ['줌손', '깍지손', '만작', '발시', '호흡', '자세', '시선', '바람 읽기', '표 조정', '집중'];
   $('bgChips').innerHTML = CH.map(c => `<button type="button" data-c="${c}">#${c}</button>`).join('');
   $('bgChips').querySelectorAll('button').forEach(b => { b.addEventListener('pointerdown', e => e.preventDefault()); b.onclick = () => {
-    const t = lastFocus || $('bgBad'), tag = `#${b.dataset.c} `, p0 = t.selectionStart ?? t.value.length;
+    const t = lastFocus || $('bgText'), tag = `#${b.dataset.c} `, p0 = t.selectionStart ?? t.value.length;
     const pre = t.value.slice(0, p0), sp = pre && !/\s$/.test(pre) ? ' ' : '';
     t.value = pre + sp + tag + t.value.slice(t.selectionEnd ?? p0); const np = (pre + sp + tag).length; t.focus(); try { t.setSelectionRange(np, np); } catch (e) {}
     t.dispatchEvent(new Event('input'));
@@ -2794,6 +2830,63 @@ renderHits();
   $('bgFind').addEventListener('input', renderList);
   window.bgRender = () => { const today = ymd(new Date()); if (day !== today && !cur()) day = today; load(day); };
   document.addEventListener('visibilitychange', () => { if (document.hidden && timer) flush(); });
+  // ---------- 오늘 습사 내보내기: 한 장의 그림 (선찰지형 바람 · 오늘의 표 · 시수표 · 노트) ----------
+  const wrap = (g, txt, maxW) => { const out = []; String(txt || '').split('\n').forEach(par => { let line = ''; [...par].forEach(ch => { const t = line + ch; if (g.measureText(t).width > maxW && line) { out.push(line); line = ch; } else line = t; }); out.push(line); }); return out; };
+  function buildImage(){
+    if (timer) flush();
+    try { draw(); } catch (e) {}
+    const W = 540, PAD = 18, n = cur(), memo = (n && n.text) || $('bgText').value.trim(), dt = new Date();
+    const meas = document.createElement('canvas').getContext('2d'); meas.font = '15px sans-serif';
+    const memoLines = memo ? wrap(meas, memo, W - PAD * 2 - 16) : ['(오늘 노트 없음)'];
+    fitSheet(); const rows = S.sheet.filter(r => r.some(Boolean)), st = sheetStats(S.sheet);
+    const panelH = 300, sheetH = 34 + Math.max(1, rows.length) * 30 + 10, memoH = 40 + memoLines.length * 22 + 12;
+    const H = 92 + panelH + 40 + sheetH + 20 + memoH + 40;
+    const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.scale(2, 2);
+    g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, W, H);
+    // 머리
+    g.fillStyle = '#c62828'; g.font = '900 26px sans-serif'; g.textBaseline = 'top'; g.fillText('반구제기', PAD, 16);
+    g.fillStyle = '#2b2620'; g.font = '800 17px sans-serif'; g.fillText(`${dt.getFullYear()}. ${dt.getMonth() + 1}. ${dt.getDate()} (${'일월화수목금토'[dt.getDay()]})`, PAD + 122, 22);
+    const wx = S.wx ? ($('wxCard').innerText || '').replace(/\s+/g, ' ').trim() : '날씨 정보 없음';
+    g.font = '13px sans-serif'; g.fillStyle = '#6b6258'; wrap(g, `${S.wx && S.wx.range ? S.wx.range + ' · ' : ''}${wx}`, W - PAD * 2).slice(0, 2).forEach((l, i) => g.fillText(l, PAD, 52 + i * 17));
+    // 두 그림: 선찰지형 바람 | 오늘의 표
+    const pw = (W - PAD * 2 - 12) / 2, py = 92;
+    const box = (x, title) => { g.fillStyle = '#fff'; g.strokeStyle = '#ddd3c4'; g.lineWidth = 1; g.beginPath(); g.roundRect ? g.roundRect(x, py, pw, panelH + 28, 10) : g.rect(x, py, pw, panelH + 28); g.fill(); g.stroke(); g.fillStyle = '#c62828'; g.font = '800 14px sans-serif'; g.fillText(title, x + 10, py + 8); };
+    box(PAD, '선찰지형 바람'); box(PAD + pw + 12, '후찰풍세 · 오늘의 표');
+    try { const ti = window.terrainImage && window.terrainImage(Math.round(pw - 12), panelH - 8); if (ti) g.drawImage(ti, PAD + 6, py + 30, pw - 12, panelH - 8); } catch (e) {}
+    try { const cvm = $('cv'); if (cvm && cvm.width) { const sc = Math.min((pw - 12) / cvm.width, (panelH - 8) / cvm.height), dw = cvm.width * sc, dh = cvm.height * sc; g.drawImage(cvm, PAD + pw + 12 + (pw - dw) / 2, py + 30 + (panelH - 8 - dh) / 2, dw, dh); } } catch (e) {}
+    // 시수표
+    let y = py + panelH + 40;
+    g.fillStyle = '#2b2620'; g.font = '800 16px sans-serif'; g.fillText(`시수표  ${st.shots ? `${st.shots}시 ${st.hits}중` : '기록 없음'}`, PAD, y); y += 26;
+    const cw = (W - PAD * 2 - 90) / 5;
+    g.font = '700 12px sans-serif'; g.fillStyle = '#6b6258'; g.fillText('순', PAD + 8, y); [1, 2, 3, 4, 5].forEach(i => g.fillText(`${i}시`, PAD + 44 + (i - 1) * cw + cw / 2 - 9, y)); g.fillText('중', W - PAD - 30, y); y += 18;
+    (rows.length ? rows : [[null, null, null, null, null]]).forEach((r, ri) => {
+      g.strokeStyle = '#e4dbcc'; g.beginPath(); g.moveTo(PAD, y - 4); g.lineTo(W - PAD, y - 4); g.stroke();
+      g.fillStyle = '#2b2620'; g.font = '700 14px sans-serif'; g.fillText(rows.length ? String(S.sheet.indexOf(r) + 1) : '-', PAD + 10, y + 4);
+      let hn = 0; r.forEach((cell, a) => { const cx = PAD + 44 + a * cw + cw / 2, cy = y + 11; if (!cell) return; if (cell.hit) hn++;
+        g.lineWidth = 2.6; g.strokeStyle = cell.hit ? '#c62828' : '#555'; g.beginPath();
+        if (cell.hit) g.arc(cx, cy, 9, 0, Math.PI * 2); else { g.moveTo(cx - 7, cy - 7); g.lineTo(cx + 7, cy + 7); g.moveTo(cx + 7, cy - 7); g.lineTo(cx - 7, cy + 7); }
+        g.stroke(); });
+      g.fillStyle = hn === 5 ? '#c62828' : '#2b2620'; g.font = '800 15px sans-serif'; g.fillText(r.some(Boolean) ? String(hn) : '', W - PAD - 26, y + 3); y += 30;
+    });
+    // 노트
+    y += 20; g.fillStyle = '#2b2620'; g.font = '800 16px sans-serif'; g.fillText('오늘 노트', PAD, y); y += 26;
+    g.fillStyle = '#fff'; g.strokeStyle = '#ddd3c4'; g.beginPath(); g.roundRect ? g.roundRect(PAD, y - 6, W - PAD * 2, memoLines.length * 22 + 18, 10) : g.rect(PAD, y - 6, W - PAD * 2, memoLines.length * 22 + 18); g.fill(); g.stroke();
+    g.fillStyle = '#2b2620'; g.font = '15px sans-serif'; memoLines.forEach((l, i) => g.fillText(l, PAD + 10, y + 4 + i * 22));
+    g.fillStyle = '#a0968a'; g.font = '700 12px sans-serif'; g.textAlign = 'right'; g.fillText('오늘의바람 · 선찰지형 · 후찰풍세 · 일시천금 · 반구제기', W - PAD, H - 24);
+    return c;
+  }
+  let expBlob = null, expName = '';
+  $('bgExport').onclick = () => {
+    const c = buildImage(); expName = `반구제기-${ymd(new Date())}.png`;
+    c.toBlob(b => { expBlob = b; $('expImg').src = URL.createObjectURL(b); $('vExp').hidden = false; }, 'image/png');
+  };
+  $('expShare').onclick = async () => {
+    if (!expBlob) return; const f = new File([expBlob], expName, { type: 'image/png' });
+    try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: '반구제기' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    $('expDown').click(); toast('이 기기에서는 바로 앨범 저장이 안 되어 내려받았습니다 — 그림을 길게 눌러 저장해도 됩니다');
+  };
+  $('expDown').onclick = () => { if (!expBlob) return; const a = document.createElement('a'); a.href = URL.createObjectURL(expBlob); a.download = expName; document.body.appendChild(a); a.click(); a.remove(); };
+  $('expClose').onclick = () => $('vExp').hidden = true;
   load(day);
 })();
 
