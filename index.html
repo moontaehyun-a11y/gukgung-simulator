@@ -417,7 +417,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
     <div class="pbox">
     <div class="pbt">기압과 바람에 밀리는 정도의 간격을 조절합니다. (1m/s당 한칸 이동)</div>
     <div class="sl"><label for="kP">고기압</label><input id="kP" type="range" min="1" max="60" step="1"><output id="oKP"></output></div>
-    <div class="hint" style="margin:-2px 0 6px 70px">주변 지역(반경 200 km)보다 기압이 높은 1 hPa당 위로 이동</div>
+    <div class="hint" style="margin:-2px 0 6px 70px">주변 지역(반경 1000 km)보다 기압이 높은 1 hPa당 위로 이동</div>
     <div class="sl"><label for="kPL">저기압</label><input id="kPL" type="range" min="1" max="60" step="1"><output id="oKPL"></output></div>
     <div class="hint" style="margin:-2px 0 6px 70px">주변 지역보다 기압이 낮은 1 hPa당 아래로 이동</div>
     <div class="sl"><label for="kZ">좌우</label><input id="kZ" type="range" min="5" max="50" step="1"><output id="oKZ"></output></div>
@@ -490,7 +490,7 @@ var basePick = false;   // 개인 기준: 과녁에서 손으로 기준표 찍�
 let guide = (() => { try { return localStorage.getItem('gukgung3-guide') !== '0'; } catch (e) { return true; } })();
 
 // ---------- 표 계산 ----------
-// 고기압·저기압은 주변 지역(반경 200 km 8곳 평균)과 비교해서 정한다. 주변 값이 없으면 1013 hPa와 비교
+// 고기압·저기압은 주변 지역(반경 1000 km 16곳 평균)과 비교해서 정한다. 주변 값이 없으면 1013 hPa와 비교
 const REF = () => S.pRef ?? 1013;
 const excess = (p, r = REF()) => { const d = Math.round((p - r) * 10) / 10; return Math.abs(d) >= 1 ? d : 0; };   // ±1 hPa 안은 평기압
 const exV = () => (excess(S.pressure) + (S.pw || 0)) * 2.5;   // 하늘·바람 그림의 세기 (주변 대비 차이는 작아서 키워 그림)
@@ -1189,13 +1189,13 @@ function airDensity(pHpa, tC, rh){
   const T = tC + 273.15, es = 6.1078 * Math.pow(10, 7.5 * tC / (tC + 237.3)), pv = (rh ?? 60) / 100 * es, pd = pHpa - pv;
   return (pd * 100) / (287.058 * T) + (pv * 100) / (461.495 * T);
 }
-// 주변 기압: 지금 자리에서 200 km 떨어진 8방향 지점의 해면기압 평균
+// 주변 기압: 지금 자리에서 1000 km 떨어진 16방향 지점의 해면기압 평균 (고기압·저기압 같은 큰 기압계 규모로 비교)
 async function ringPressure(pos, signal, model = 'best_match'){
-  const R = 200, lat = [], lon = [];
-  for (let k = 0; k < 8; k++) { const b = k * Math.PI / 4; lat.push((pos.lat + R / 111.2 * Math.cos(b)).toFixed(3)); lon.push((pos.lon + R / (111.2 * Math.cos(pos.lat * Math.PI / 180)) * Math.sin(b)).toFixed(3)); }
+  const R = 1000, N = 16, lat = [], lon = [];
+  for (let k = 0; k < N; k++) { const b = k * 2 * Math.PI / N; lat.push((pos.lat + R / 111.2 * Math.cos(b)).toFixed(3)); lon.push((pos.lon + R / (111.2 * Math.cos(pos.lat * Math.PI / 180)) * Math.sin(b)).toFixed(3)); }
   const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat.join(',')}&longitude=${lon.join(',')}&current=pressure_msl&timezone=auto&models=${model}`, { signal, cache: 'no-store' })).json();
   const v = (Array.isArray(j) ? j : [j]).map(x => x && x.current && x.current.pressure_msl).filter(x => x != null);
-  if (v.length < 5) throw 0;
+  if (v.length < 11) throw 0;
   return Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10;
 }
 function applyWx(wx, rg){
