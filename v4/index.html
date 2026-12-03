@@ -313,7 +313,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 .tmsg{margin:0 0 6px;padding:6px 10px;min-height:calc(2.7em + 12px);box-sizing:border-box;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-radius:8px;background:#fbefed;border:1px solid #efc9c4;color:#7a1f17;font-size:13px;font-weight:700;line-height:1.35;transition:background .3s}.tmsg.flash{background:#f6d6d1}.tmsg.idle{background:#f5f2ec;border-color:var(--line);color:var(--ink2);font-weight:600}
 #vTerLib{z-index:70;padding-top:calc(16px + env(safe-area-inset-top))}
 #vExp{z-index:75}
-.sjt td.c{position:relative}.sjt .wch{position:absolute;top:1px;right:1px;display:flex;align-items:center;background:rgba(255,255,255,.92);border-radius:9px;padding:0 3px 0 0;box-shadow:0 0 0 1px rgba(0,0,0,.08);pointer-events:none;line-height:1}.sjt .wch b{font-size:9.5px;font-weight:900}
+.sjt td.c{position:relative}.sjt .wch{position:absolute;bottom:1px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:0;background:rgba(255,255,255,.8);border-radius:7px;padding:0 3px 0 1px;pointer-events:none;line-height:1;white-space:nowrap}.sjt td.c .wch svg{width:13px;height:13px;display:block}.sjt .wch b{font-size:9px;font-weight:900}
 .sjt th .rw{display:flex;align-items:center;justify-content:center;gap:1px;margin-top:2px;white-space:nowrap}.sjt th .wi{display:flex;flex-direction:column;align-items:center;line-height:1}.sjt th .wi b{font-size:10.5px;font-weight:900;margin-top:-1px}.sjt tr.cur th .wi svg{background:rgba(255,255,255,.9);border-radius:50%}.sjt th .rw i{font-style:normal;color:#d9901a;margin-left:1px}.sjt tr.cur th .wi b{filter:brightness(1.6)}
 #vExp{padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}#vExp .expsheet{display:flex;flex-direction:column;max-height:100%;box-sizing:border-box;overflow:hidden}#vExp .expsheet h2{flex:none}#vExp .expwrap{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:10px}#vExp .expsheet .hint,#vExp .expsheet .row{flex:none}#vExp .expsheet .row .btn{white-space:nowrap;padding-left:8px;padding-right:8px}   /* 그림이 길어도 저장 버튼은 늘 보이게 */
 .calsnap{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.calsnap figure{margin:0;flex:0 0 120px}.calsnap img{width:120px;border-radius:8px;border:1px solid var(--line);display:block}.calsnap figcaption{font-size:11.5px;color:var(--ink2);text-align:center;margin-top:2px}
@@ -506,7 +506,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
   <div class="page" id="pg2">
     <div class="sj">
       <div class="sj-h"><b id="sjDate"></b><span class="grow"></span><span id="sjSum"></span></div>
-      <div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)<br>🌬 순 번호 아래 <b>화살표 = 그 순의 바람</b> (위가 과녁 쪽, 화살표가 바람이 불어 가는 방향 · 숫자는 m/s · <span style="color:#6f8f6a">약</span>→<span style="color:#2864dc">보통</span>→<span style="color:#e08a00">셈</span>→<span style="color:#c62828">매우 셈</span>)</div>
+      <div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)<br>🌬 칸마다 <b>아래쪽 화살표 = 그 발을 쏠 때의 바람</b>, <b style="color:#0b8a4e">초록 ✚ = 그때 겨눈 표</b> (그림 밖이면 ▲가 표 쪽을 가리킴)<br>　화살표는 위가 과녁 쪽, 바람이 불어 가는 방향 · 숫자는 m/s · <span style="color:#6f8f6a">약</span>→<span style="color:#2864dc">보통</span>→<span style="color:#e08a00">셈</span>→<span style="color:#c62828">매우 셈</span>)</div>
       <table class="sjt" id="sjTbl"></table>
       <div class="hint" style="margin-top:8px">과녁 화면에서 <b>맞은 자리를 길게 누르면</b> 다음 칸에 자리와 함께 들어갑니다. 습사 칸을 <b>꾹 누르고 있으면</b> 과녁이 크게 떠오릅니다. 손가락을 옮겨 맞은 자리에 놓고 떼면 기록되고, 과녁 밖에 놓으면 그 방향(넘음·짧음·왼쪽·오른쪽)으로 빠진 불로 표시됩니다. 빈 칸을 짧게 누르면 그 자리에 바로 찍히고, 표시된 칸을 한 번 더 누르면 되돌립니다.</div>
       <div class="row" style="margin-top:10px"><button class="btn" id="sjUndo">↶ 마지막 칸 지우기</button><span class="grow"></span><button class="btn" id="sjClr">습사 지우기</button></div>
@@ -1342,7 +1342,7 @@ cv.addEventListener('pointerdown', e => {
     S.hits = S.hits || [];
     const hp = { z: +q.z.toFixed(3), y: +q.y.toFixed(3), aim: a, w: { ...effW() }, p: S.pressure, pr: REF(), rho: S.rho, kr: P.kRho ?? 0.1, kw: P.kw, kx: P.kx, perHpa: P.perHpa, perHpaLo: perOf(-1), t: Date.now() };
     S.hits.push(hp);
-    const nc = nextCell(); if (nc) { S.sheet[nc[0]][nc[1]] = { z: hp.z, y: hp.y, hit: isHit(hp), t: hp.t, wd: windSnap() }; toast(`${nc[0] + 1}순 ${nc[1] + 1}시 ${isHit(hp) ? '관중 ○' : '불 ×'} — 옆으로 밀면 습사 기록`); }
+    const nc = nextCell(); if (nc) { S.sheet[nc[0]][nc[1]] = { z: hp.z, y: hp.y, hit: isHit(hp), t: hp.t, wd: windSnap(), ap: aimSnap() }; toast(`${nc[0] + 1}순 ${nc[1] + 1}시 ${isHit(hp) ? '관중 ○' : '불 ×'} — 옆으로 밀면 습사 기록`); }
     renderSheet();
     saveS(); try { navigator.vibrate && navigator.vibrate(25); } catch (er) {}
     renderHits(); draw(); lp = null;
@@ -1924,12 +1924,17 @@ function cellSVG(c, ox){   // ox: 기록된 칸은 과녁을 연하게 하고 �
     }
     if (c.z != null) dot = `<circle cx="${X(dz)}" cy="${Y(dy)}" r="${ox ? 2.6 : 3.6}" fill="${c.hit ? '#123d8a' : '#a8402c'}" stroke="#fff" stroke-width="1" opacity="${ox ? 0.7 : 1}"/>`;
   }
+  let pyo = '';   // 그 발을 쏠 때의 표 자리 (초록 ✚). 그림 밖이면 가장자리에 ▲로 방향만
+  if (c && c.ap) { const m = 0.35, az = clamp(c.ap.z, -SZ / 2 + m, SZ / 2 - m), ay = clamp(c.ap.y, CV.Y0 + m, CV.Y0 + SY - m), px = X(az), py = Y(ay), out = az !== c.ap.z || ay !== c.ap.y;
+    if (out) { const ang = Math.atan2(-(c.ap.y - ay), c.ap.z - az), k = 4.2; pyo = `<path d="M${(px + Math.cos(ang) * k).toFixed(1)} ${(py + Math.sin(ang) * k).toFixed(1)} L${(px + Math.cos(ang + 2.4) * k).toFixed(1)} ${(py + Math.sin(ang + 2.4) * k).toFixed(1)} L${(px + Math.cos(ang - 2.4) * k).toFixed(1)} ${(py + Math.sin(ang - 2.4) * k).toFixed(1)} Z" fill="#0b8a4e" stroke="#fff" stroke-width=".8"/>`; }
+    else pyo = `<path d="M${px - 4.5} ${py}H${px + 4.5}M${px} ${py - 4.5}V${py + 4.5}" stroke="#fff" stroke-width="3.6" stroke-linecap="round"/><path d="M${px - 4.5} ${py}H${px + 4.5}M${px} ${py - 4.5}V${py + 4.5}" stroke="#0b8a4e" stroke-width="2" stroke-linecap="round"/>`; }
   const op = ox && c ? 0.28 : c ? 1 : 0.5;   // 빈칸은 흐리게, 기록된 칸(ox)은 더 연하게
   const mark = ox && c ? (c.hit ? `<circle cx="${W / 2}" cy="${H / 2}" r="15" fill="none" stroke="#c8281f" stroke-width="4.5"/>` : `<path d="M${W / 2 - 13} ${H / 2 - 13}L${W / 2 + 13} ${H / 2 + 13}M${W / 2 + 13} ${H / 2 - 13}L${W / 2 - 13} ${H / 2 + 13}" stroke="#5f5a52" stroke-width="4.5" stroke-linecap="round"/>`) : '';
-  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${zone}<g opacity="${op}"><rect x="${X(-TW / 2)}" y="${Y(TH)}" width="${TW / SZ * W}" height="${TH / SY * H}" fill="#f7f5ef" stroke="#bdb3a2" stroke-width=".6"/><rect x="${X(-F.bandHalf)}" y="${Y(F.bandTop)}" width="${2 * F.bandHalf / SZ * W}" height="${(F.bandTop - F.bandBot) / SY * H}" fill="#211c18"/><rect x="${X(-F.boxHalf)}" y="${Y(F.boxTop)}" width="${2 * F.boxHalf / SZ * W}" height="${(F.boxTop - F.boxBot) / SY * H}" fill="#211c18"/><circle cx="${X(0)}" cy="${Y(CY)}" r="${F.r / SZ * W}" fill="#c8362b"/></g>${dot}${mark}</svg>`;
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${zone}<g opacity="${op}"><rect x="${X(-TW / 2)}" y="${Y(TH)}" width="${TW / SZ * W}" height="${TH / SY * H}" fill="#f7f5ef" stroke="#bdb3a2" stroke-width=".6"/><rect x="${X(-F.bandHalf)}" y="${Y(F.bandTop)}" width="${2 * F.bandHalf / SZ * W}" height="${(F.bandTop - F.bandBot) / SY * H}" fill="#211c18"/><rect x="${X(-F.boxHalf)}" y="${Y(F.boxTop)}" width="${2 * F.boxHalf / SZ * W}" height="${(F.boxTop - F.boxBot) / SY * H}" fill="#211c18"/><circle cx="${X(0)}" cy="${Y(CY)}" r="${F.r / SZ * W}" fill="#c8362b"/></g>${dot}${mark}${pyo}</svg>`;
 }
 function dropHit(c){ if (c && c.t && !c.manual) { const i = (S.hits || []).findIndex(p => p.t === c.t); if (i >= 0) S.hits.splice(i, 1); } }
 // 순마다 바람: 한 발 기록할 때 그 순간 후찰풍세의 바람(맞·순·좌·우)을 함께 남기고, 순 번호 아래에 보여 준다
+const aimSnap = () => { try { const a = aim(); return { z: Math.round(a.z * 100) / 100, y: Math.round(a.y * 100) / 100 }; } catch (e) { return null; } };
 const windSnap = () => ({ x: Math.round(S.w.x * 10) / 10, z: Math.round(S.w.z * 10) / 10, pw: S.pw || 0 });
 const wShort = w => { if (!w) return ''; const a = []; if (Math.abs(w.x) >= 0.1) a.push(`${w.x < 0 ? '맞' : '순'}${Math.abs(w.x).toFixed(1)}`); if (Math.abs(w.z) >= 0.1) a.push(`${w.z > 0 ? '좌' : '우'}${Math.abs(w.z).toFixed(1)}`); return a.length ? a.join(' ') : '무풍'; };
 // 바람 화살표: 위 = 과녁 쪽. 화살표는 바람이 불어 가는 방향, 길이·굵기·색은 세기
@@ -1947,7 +1952,7 @@ const wDiff = (a, b) => a && b && (Math.abs(a.x - b.x) > 0.25 || Math.abs(a.z - 
 function changedAt(row, a){ const c = row[a]; if (!c || !c.wd) return null; for (let i = a - 1; i >= 0; i--) { if (row[i] && row[i].wd) return wDiff(row[i].wd, c.wd) ? c.wd : null; } return null; }
 function windMini(w){ const { sp, vx, vy } = windVec(w), col = windCol(sp), L = 5.5;
   const arr = sp < 0.1 ? `<circle cx="9" cy="9" r="3" fill="none" stroke="#9a9184" stroke-width="1.6"/>` : `<line x1="${(9 - vx * L).toFixed(1)}" y1="${(9 - vy * L).toFixed(1)}" x2="${(9 + vx * L * 0.4).toFixed(1)}" y2="${(9 + vy * L * 0.4).toFixed(1)}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/><path d="M${(9 + vx * L).toFixed(1)} ${(9 + vy * L).toFixed(1)} L${(9 + vx * L * 0.1 - vy * 3.2).toFixed(1)} ${(9 + vy * L * 0.1 + vx * 3.2).toFixed(1)} L${(9 + vx * L * 0.1 + vy * 3.2).toFixed(1)} ${(9 + vy * L * 0.1 - vx * 3.2).toFixed(1)} Z" fill="${col}"/>`;
-  return `<span class="wch" title="여기서 바람이 바뀜"><svg viewBox="0 0 18 18" width="17" height="17">${arr}</svg><b style="color:${col}">${sp < 0.1 ? '0' : sp.toFixed(1)}</b></span>`; }
+  return `<span class="wch" title="이 발을 쏠 때의 바람"><svg viewBox="0 0 18 18" width="17" height="17">${arr}</svg><b style="color:${col}">${sp < 0.1 ? '0' : sp.toFixed(1)}</b></span>`; }
 function rowWind(row){
   const ws = row.filter(c => c && c.wd).map(c => c.wd); if (!ws.length) return '';
   const f = ws[0], l = ws[ws.length - 1], ch = Math.abs(f.x - l.x) > 0.25 || Math.abs(f.z - l.z) > 0.25;
@@ -1963,9 +1968,9 @@ function renderSheet(){
     const cells = row.map((c, a) => {
       if (!c) return `<td class="c e" data-r="${r}" data-a="${a}">${cellSVG(null)}</td>`;
       m++; shots++; if (c.hit) { n++; hits++; } if (c.miss) { misses++; if (c.hit) missHits++; }
-      const chw = changedAt(row, a); return `<td class="c${c.miss ? ' miss' : ''}" data-r="${r}" data-a="${a}">${cellSVG(c, true)}${c.miss ? '<span class="missb">MISS</span>' : ''}${chw ? windMini(chw) : ''}</td>`;
+      const chw = c.wd; return `<td class="c${c.miss ? ' miss' : ''}" data-r="${r}" data-a="${a}">${cellSVG(c, true)}${c.miss ? '<span class="missb">MISS</span>' : ''}${chw ? windMini(chw) : ''}</td>`;
     }).join('');
-    h += `<tr class="${nc && nc[0] === r ? 'cur' : ''}"><th>${r + 1}${rowWind(row)}</th>${cells}<td class="n${n === 5 ? ' full' : ''}">${m ? n : ''}</td></tr>`;
+    h += `<tr class="${nc && nc[0] === r ? 'cur' : ''}"><th>${r + 1}</th>${cells}<td class="n${n === 5 ? ' full' : ''}">${m ? n : ''}</td></tr>`;
   });
   $('sjTbl').innerHTML = h;
   logSave3();   // 기록할 때마다 오늘 습사를 달력에 자동 저장
@@ -1979,7 +1984,7 @@ function renderSheet(){
     const q = { z: +((fx - 0.5) * CV.SZ).toFixed(3), y: +(CV.Y0 + (1 - fy) * CV.SY).toFixed(3) };
     if (c) { S.sheet[r][a] = null; dropHit(c); saveS(); renderSheet(); renderHits(); draw(); toast(`${r + 1}순 ${a + 1}시 기록을 되돌렸습니다`); return; }   // 표시된 칸은 한 번 더 누르면 되돌림
     dropHit(c);
-    S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap() };
+    S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap() };
     saveS(); renderSheet(); renderHits(); draw();
   });
   [0, 1, 2].forEach(n => $('nav' + n).classList.toggle('on', n === curPage)); $('hTitle').textContent = PAGE_NAMES[curPage];   // 지금 화면 칸만 빨갛게
@@ -2016,9 +2021,9 @@ function magClose(){
   const c = S.sheet[r][a];
   if (where === 'in') {
     const q = { z: +((fx - 0.5) * CV.SZ).toFixed(3), y: +(CV.Y0 + (1 - fy) * CV.SY).toFixed(3) };
-    dropHit(c); S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ...(c && c.miss ? { miss: true } : {}) };
+    dropHit(c); S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), ...(c && c.miss ? { miss: true } : {}) };
   } else if (where === 'zh' || where === 'zx') {   // 위치 모름: ○ / × 로만
-    dropHit(c); S.sheet[r][a] = { hit: where === 'zh', t: Date.now(), manual: true, wd: windSnap(), ...(c && c.miss ? { miss: true } : {}) };
+    dropHit(c); S.sheet[r][a] = { hit: where === 'zh', t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), ...(c && c.miss ? { miss: true } : {}) };
   } else return;
   saveS(); renderSheet(); renderHits(); draw();
 }
@@ -2067,8 +2072,8 @@ function sheetTableHTML(sh){
   let h = '<tr><th style="width:13%">순</th>' + [1, 2, 3, 4, 5].map(i => `<th>${i}시</th>`).join('') + '<th style="width:13%">중</th></tr>';
   sh.forEach((row, r) => {
     if (!row.some(Boolean)) return;
-    let n = 0; const cells = row.map((c, a) => { if (!c) return '<td class="c"></td>'; if (c.hit) n++; const chw = changedAt(row, a); return `<td class="c${c.miss ? ' miss' : ''}">${cellSVG(c, true)}${c.miss ? '<span class="missb">MISS</span>' : ''}${chw ? windMini(chw) : ''}</td>`; }).join('');
-    h += `<tr><th>${r + 1}${rowWind(row)}</th>${cells}<td class="n${n === 5 ? ' full' : ''}">${n}</td></tr>`;
+    let n = 0; const cells = row.map((c, a) => { if (!c) return '<td class="c"></td>'; if (c.hit) n++; const chw = c.wd; return `<td class="c${c.miss ? ' miss' : ''}">${cellSVG(c, true)}${c.miss ? '<span class="missb">MISS</span>' : ''}${chw ? windMini(chw) : ''}</td>`; }).join('');
+    h += `<tr><th>${r + 1}</th>${cells}<td class="n${n === 5 ? ' full' : ''}">${n}</td></tr>`;
   });
   return h;
 }
@@ -3171,7 +3176,7 @@ renderHits();
     const meas = document.createElement('canvas').getContext('2d'); meas.font = '15px sans-serif';
     const memoLines = memo ? wrap(meas, memo, W - PAD * 2 - 16) : ['(오늘 노트 없음)'];
     fitSheet(); const rows = S.sheet.filter(r => r.some(Boolean)), st = sheetStats(S.sheet);
-    const panelH = 300, sheetH = 34 + Math.max(1, rows.length) * 30 + 10, memoH = 40 + memoLines.length * 22 + 12;
+    const panelH = 300, sheetH = 34 + Math.max(1, rows.length) * 52 + 10, memoH = 40 + memoLines.length * 22 + 12;
     const H = 92 + 34 + panelH + 40 + sheetH + 20 + memoH + 40;
     const c = document.createElement('canvas'); c.width = W * 2; c.height = H * 2; const g = c.getContext('2d'); g.scale(2, 2);
     g.fillStyle = '#f6f1e7'; g.fillRect(0, 0, W, H);
@@ -3202,21 +3207,25 @@ renderHits();
     g.font = '700 12px sans-serif'; g.fillStyle = '#6b6258'; g.fillText('순', PAD + 8, y); [1, 2, 3, 4, 5].forEach(i => g.fillText(`${i}시`, C0 + (i - 1) * cw + cw / 2 - 9, y)); g.fillText('중', W - PAD - 30, y); y += 18;
     (rows.length ? rows : [[null, null, null, null, null]]).forEach((r, ri) => {
       g.strokeStyle = '#e4dbcc'; g.beginPath(); g.moveTo(PAD, y - 4); g.lineTo(W - PAD, y - 4); g.stroke();
-      g.fillStyle = '#2b2620'; g.font = '700 14px sans-serif'; g.fillText(rows.length ? String(S.sheet.indexOf(r) + 1) : '-', PAD + 10, y + 1);
-      { const wd = r.find(c => c && c.wd); if (wd) { const { sp, vx, vy } = windVec(wd.wd), col = windCol(sp), cx = PAD + 34, cy = y + 10;
-        g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round';
-        if (sp >= 0.1) { const L = 5 + Math.min(sp, 6) * 1.0; g.lineWidth = 1.6 + Math.min(sp, 6) * 0.25; g.beginPath(); g.moveTo(cx - vx * L, cy - vy * L); g.lineTo(cx + vx * L * 0.55, cy + vy * L * 0.55); g.stroke();
-          const hx = -vy, hy = vx; g.beginPath(); g.moveTo(cx + vx * L, cy + vy * L); g.lineTo(cx + vx * L * 0.3 + hx * 3.6, cy + vy * L * 0.3 + hy * 3.6); g.lineTo(cx + vx * L * 0.3 - hx * 3.6, cy + vy * L * 0.3 - hy * 3.6); g.fill(); }
-        else { g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 3, 0, Math.PI * 2); g.stroke(); }
-        g.font = '800 10px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(sp >= 0.1 ? sp.toFixed(1) : '무풍', cx + 12, cy + 1); g.restore(); } }
-      let hn = 0; r.forEach((cell, a) => { const cx = C0 + a * cw + cw / 2, cy = y + 11; if (!cell) return; if (cell.hit) hn++;
-        { const chw = changedAt(r, a); if (chw) { const { sp, vx, vy } = windVec(chw), col = windCol(sp), mx = cx + 20, my = cy - 4; g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round'; g.lineWidth = 1.6;
-          if (sp >= 0.1) { g.beginPath(); g.moveTo(mx - vx * 5, my - vy * 5); g.lineTo(mx + vx * 2, my + vy * 2); g.stroke(); g.beginPath(); g.moveTo(mx + vx * 5, my + vy * 5); g.lineTo(mx + vx * 0.5 - vy * 2.6, my + vy * 0.5 + vx * 2.6); g.lineTo(mx + vx * 0.5 + vy * 2.6, my + vy * 0.5 - vx * 2.6); g.fill(); }
-          g.font = '800 8px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(sp.toFixed(1), mx + 7, my + 1); g.restore(); } }
-        g.lineWidth = 2.6; g.strokeStyle = cell.hit ? '#c62828' : '#555'; g.beginPath();
-        if (cell.hit) g.arc(cx, cy, 9, 0, Math.PI * 2); else { g.moveTo(cx - 7, cy - 7); g.lineTo(cx + 7, cy + 7); g.moveTo(cx + 7, cy - 7); g.lineTo(cx - 7, cy + 7); }
-        g.stroke(); });
-      g.fillStyle = hn === 5 ? '#c62828' : '#2b2620'; g.font = '800 15px sans-serif'; g.fillText(r.some(Boolean) ? String(hn) : '', W - PAD - 26, y + 3); y += 30;
+      g.fillStyle = '#2b2620'; g.font = '700 14px sans-serif'; g.fillText(rows.length ? String(S.sheet.indexOf(r) + 1) : '-', PAD + 10, y + 16);
+      let hn = 0; r.forEach((cell, a) => { if (!cell) return; if (cell.hit) hn++;
+        const tw = 38, th = 44, tx = C0 + a * cw + 6, ty = y - 8, sx = v => tx + (v / CV.SZ + 0.5) * tw, sy = v => ty + (1 - (v - CV.Y0) / CV.SY) * th;
+        g.save(); g.globalAlpha = 0.5; g.fillStyle = '#f7f5ef'; g.strokeStyle = '#bdb3a2'; g.lineWidth = 0.8; g.fillRect(sx(-TW / 2), sy(TH), TW / CV.SZ * tw, TH / CV.SY * th); g.strokeRect(sx(-TW / 2), sy(TH), TW / CV.SZ * tw, TH / CV.SY * th);
+        g.fillStyle = '#211c18'; g.fillRect(sx(-FACE.bandHalf), sy(FACE.bandTop), 2 * FACE.bandHalf / CV.SZ * tw, (FACE.bandTop - FACE.bandBot) / CV.SY * th); g.restore();
+        if (cell.z != null) { g.fillStyle = cell.hit ? '#123d8a' : '#a8402c'; g.strokeStyle = '#fff'; g.lineWidth = 1; g.beginPath(); g.arc(sx(clamp(cell.z, -CV.SZ / 2 + .15, CV.SZ / 2 - .15)), sy(clamp(cell.y, CV.Y0 + .15, CV.Y0 + CV.SY - .15)), 2.6, 0, Math.PI * 2); g.fill(); g.stroke(); }
+        if (cell.ap) { const m = .35, az = clamp(cell.ap.z, -CV.SZ / 2 + m, CV.SZ / 2 - m), ay = clamp(cell.ap.y, CV.Y0 + m, CV.Y0 + CV.SY - m), px = sx(az), py = sy(ay); g.save(); g.lineCap = 'round';
+          if (az !== cell.ap.z || ay !== cell.ap.y) { const an = Math.atan2(-(cell.ap.y - ay), cell.ap.z - az), k = 4.5; g.fillStyle = '#0b8a4e'; g.beginPath(); g.moveTo(px + Math.cos(an) * k, py + Math.sin(an) * k); g.lineTo(px + Math.cos(an + 2.4) * k, py + Math.sin(an + 2.4) * k); g.lineTo(px + Math.cos(an - 2.4) * k, py + Math.sin(an - 2.4) * k); g.fill(); }
+          else { [['#fff', 3.6], ['#0b8a4e', 2]].forEach(([cl, lw]) => { g.strokeStyle = cl; g.lineWidth = lw; g.beginPath(); g.moveTo(px - 4.5, py); g.lineTo(px + 4.5, py); g.moveTo(px, py - 4.5); g.lineTo(px, py + 4.5); g.stroke(); }); }
+          g.restore(); }
+        const ox = tx + tw / 2, oy = ty + th / 2; g.lineWidth = 2.6; g.strokeStyle = cell.hit ? '#c62828' : '#555'; g.beginPath();
+        if (cell.hit) g.arc(ox, oy, 10, 0, Math.PI * 2); else { g.moveTo(ox - 8, oy - 8); g.lineTo(ox + 8, oy + 8); g.moveTo(ox + 8, oy - 8); g.lineTo(ox - 8, oy + 8); }
+        g.stroke();
+        if (cell.wd) { const { sp, vx, vy } = windVec(cell.wd), col = windCol(sp), mx = tx + tw + 16, my = ty + 14; g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round'; g.lineWidth = 2;
+          if (sp >= 0.1) { g.beginPath(); g.moveTo(mx - vx * 8, my - vy * 8); g.lineTo(mx + vx * 3, my + vy * 3); g.stroke(); g.beginPath(); g.moveTo(mx + vx * 8, my + vy * 8); g.lineTo(mx + vx * 1.5 - vy * 3.8, my + vy * 1.5 + vx * 3.8); g.lineTo(mx + vx * 1.5 + vy * 3.8, my + vy * 1.5 - vx * 3.8); g.fill(); }
+          else { g.lineWidth = 1.5; g.beginPath(); g.arc(mx, my, 3, 0, Math.PI * 2); g.stroke(); }
+          g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(sp >= 0.1 ? sp.toFixed(1) : '무풍', mx, my + 18); g.restore(); }
+      });
+      g.fillStyle = hn === 5 ? '#c62828' : '#2b2620'; g.font = '800 15px sans-serif'; g.fillText(r.some(Boolean) ? String(hn) : '', W - PAD - 26, y + 16); y += 52;
     });
     // 노트
     y += 20; g.fillStyle = '#2b2620'; g.font = '800 16px sans-serif'; g.fillText('오늘 노트', PAD, y); y += 26;
