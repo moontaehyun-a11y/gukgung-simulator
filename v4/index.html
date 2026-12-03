@@ -283,7 +283,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 #mag{position:fixed;inset:0;z-index:70;background:rgba(20,18,15,.6);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px;touch-action:none;-webkit-user-select:none;user-select:none}
 #mag[hidden]{display:none!important}
 #mag .mt{color:#fff;font-weight:800;font-size:15px;text-align:center}
-#mag .mbox{position:relative;width:min(88vw,calc(62vh * 50 / 60));aspect-ratio:50/60;background:#b9c6a3;border-radius:10px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.4)}
+#mag .mbox{position:relative;width:min(88vw,calc(52vh * 50 / 60));aspect-ratio:50/60;background:#b9c6a3;border-radius:10px;overflow:hidden;box-shadow:0 8px 30px rgba(0,0,0,.4)}
 #mag .mbox svg{position:absolute;inset:0;width:100%;height:100%}
 #mag .mdot{position:absolute;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px rgba(0,0,0,.35);display:none;pointer-events:none}
 #mag .mdot.h{background:#123d8a}#mag .mdot.x{background:#a8402c}
@@ -303,10 +303,12 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 .bgn .act{display:flex;gap:6px;margin-top:7px;justify-content:flex-end}.bgn .act .btn{padding:5px 10px;font-size:12.5px}
 .bgn.clip .bd{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .sjtip{margin:2px 0 8px;padding:8px 10px;border-radius:10px;background:#fff4dc;border:1px solid #f0d49a;font-size:13px;line-height:1.4}
-#mag .mzs{display:flex;gap:10px;width:min(88vw,calc(62vh * 50 / 60))}
-#mag .mz{flex:1;text-align:center;padding:10px 6px;border-radius:12px;border:2px dashed rgba(255,255,255,.75);color:#fff;font-size:12.5px;line-height:1.35}
+#mag .mzs{display:flex;gap:10px;width:min(88vw,calc(52vh * 50 / 60))}
+#mag .mz{flex:1;text-align:center;padding:7px 6px;border-radius:12px;border:2px dashed rgba(255,255,255,.75);color:#fff;font-size:12.5px;line-height:1.35}
 #mag .mz b{font-size:15px}
 #mag .mz.h.on{background:#123d8a;border-color:#123d8a}#mag .mz.x.on{background:#a8402c;border-color:#a8402c}
+#mag .mz.mh,#mag .mz.mx{border-color:rgba(255,206,120,.9);color:#ffe2a8}#mag .mz.mh.on,#mag .mz.mx.on{background:#d9901a;border-color:#d9901a;color:#fff}
+#mag .mzn{color:rgba(255,255,255,.75);font-size:11.5px;margin-top:-2px}
 /* ---------- 활터 지형 (v4 시험) ---------- */
 #vTer{position:fixed;inset:0;bottom:auto;height:var(--vvh,100dvh);z-index:55;background:var(--bg,#f3efe6);display:flex;flex-direction:column;transition:transform .28s ease}#vTer.off{transform:translateX(-100%)}
 #vTer[hidden]{display:none}
@@ -425,13 +427,14 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       </ul>
     </details></section>
     <section data-i="2" hidden>
-      <div class="gmotto"><b>일시천금</b><i>一矢千金</i>화살 한 발의 가치는 천금과 같다.</div><div class="gdemos"><figure class="gdemo"><video src="guide/j1.mp4" autoplay muted loop playsinline preload="auto" aria-label="칸을 길게 눌러 돋보기 → 맞은 자리에 놓기 · 빗나가면 아래 “맞지 않음”으로"></video><figcaption><b>1</b>칸을 길게 눌러 돋보기 → 맞은 자리에 놓기 · 빗나가면 아래 “맞지 않음”으로</figcaption></figure><figure class="gdemo"><video src="guide/j2.mp4" autoplay muted loop playsinline preload="auto" aria-label="기록된 칸을 한 번 더 누르면 되돌립니다"></video><figcaption><b>2</b>기록된 칸을 한 번 더 누르면 되돌립니다</figcaption></figure><figure class="gdemo"><video src="guide/j3.mp4" autoplay muted loop playsinline preload="auto" aria-label="칸마다 그 발의 바람(화살표)과 겨눈 표(초록 ✚)가 남습니다"></video><figcaption><b>3</b>칸마다 그 발을 쏠 때의 바람(아래 화살표)과 겨눈 표(초록 ✚)가 남습니다 · 바람이 바뀌면 다음 발부터 달라집니다</figcaption></figure><figure class="gdemo"><video src="guide/j4.mp4" autoplay muted loop playsinline preload="auto" aria-label="📅 기록 달력: 그날 시수표 · 그날의 표 · 반구제기 노트"></video><figcaption><b>4</b>📅 기록 달력 → 날짜를 누르면 그날 시수표 · 그날의 표 · 반구제기 노트</figcaption></figure></div><details class="gmore"><summary>글로 자세히 보기</summary>
+      <div class="gmotto"><b>일시천금</b><i>一矢千金</i>화살 한 발의 가치는 천금과 같다.</div><div class="gdemos"><figure class="gdemo"><video src="guide/j1.mp4" autoplay muted loop playsinline preload="auto" aria-label="칸을 길게 눌러 돋보기 → 맞은 자리에 놓기 · 빗나가면 아래 “맞지 않음”으로"></video><figcaption><b>1</b>칸을 길게 눌러 돋보기 → 맞은 자리에 놓기 · 위치를 모르면 “위치 모름”, 실수한 발은 맨 아래 “실수” 칸으로</figcaption></figure><figure class="gdemo"><video src="guide/j2.mp4" autoplay muted loop playsinline preload="auto" aria-label="기록된 칸을 한 번 더 누르면 되돌립니다"></video><figcaption><b>2</b>기록된 칸을 한 번 더 누르면 되돌립니다</figcaption></figure><figure class="gdemo"><video src="guide/j3.mp4" autoplay muted loop playsinline preload="auto" aria-label="칸마다 그 발의 바람(화살표)과 겨눈 표(초록 ✚)가 남습니다"></video><figcaption><b>3</b>칸마다 그 발을 쏠 때의 바람(아래 화살표)과 겨눈 표(초록 ✚)가 남습니다 · 바람이 바뀌면 다음 발부터 달라집니다</figcaption></figure><figure class="gdemo"><video src="guide/j4.mp4" autoplay muted loop playsinline preload="auto" aria-label="📅 기록 달력: 그날 시수표 · 그날의 표 · 반구제기 노트"></video><figcaption><b>4</b>📅 기록 달력 → 날짜를 누르면 그날 시수표 · 그날의 표 · 반구제기 노트</figcaption></figure></div><details class="gmore"><summary>글로 자세히 보기</summary>
       <p style="font-size:14px;line-height:1.55;margin:0 0 4px">한 발 한 발 맞은 자리를 시수표에 남깁니다.</p>
       <h4>기록하기</h4>
       <ol>
         <li>시수표의 빈 칸(과녁 그림)을 <b>길게 누르면</b> 돋보기가 나옵니다.</li>
         <li>손가락을 끌어 <b>맞은 자리</b>에 놓고 떼면 그 칸에 기록됩니다.</li>
         <li>어디 맞았는지 모르면 돋보기 아래 <b>위치 모름 관중</b>, 빗나가면 <b>맞지 않음</b> 칸에 놓습니다.</li>
+        <li>자세가 무너지는 등 <b>실수한 발</b>은 맨 아래 <b>실수했지만 관중 / 실수해서 불</b> 칸에 놓습니다. 그 칸에 <b>MISS</b>가 붙고, 시수에는 남지만 <b>적중률 계산에서는 빠집니다</b>.</li>
       </ol>
       <h4>그 발의 바람 · 표</h4>
       <ul>
@@ -513,7 +516,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
   <div class="page" id="pg2">
     <div class="sj">
       <div class="sj-h"><b id="sjDate"></b><span class="grow"></span><span id="sjSum"></span></div>
-      <div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)<br>🌬 칸마다 <b>아래쪽 화살표 = 그 발을 쏠 때의 바람</b>, <b style="color:#0b8a4e">초록 ✚ = 그때 겨눈 표</b> (그림 밖이면 ▲가 표 쪽을 가리킴)<br>　화살표는 위가 과녁 쪽, 바람이 불어 가는 방향 · 숫자는 m/s · <span style="color:#6f8f6a">약</span>→<span style="color:#2864dc">보통</span>→<span style="color:#e08a00">셈</span>→<span style="color:#c62828">매우 셈</span>)</div>
+      <div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)<br>⚠️ 실수한 발은 떠오른 화면 아래 <b>실수 칸</b>에 놓으세요 (MISS · 적중률에서 뺌)<br>🌬 칸마다 <b>아래쪽 화살표 = 그 발을 쏠 때의 바람</b>, <b style="color:#0b8a4e">초록 ✚ = 그때 겨눈 표</b> (그림 밖이면 ▲가 표 쪽을 가리킴)<br>　화살표는 위가 과녁 쪽, 바람이 불어 가는 방향 · 숫자는 m/s · <span style="color:#6f8f6a">약</span>→<span style="color:#2864dc">보통</span>→<span style="color:#e08a00">셈</span>→<span style="color:#c62828">매우 셈</span>)</div>
       <table class="sjt" id="sjTbl"></table>
       <div class="hint" style="margin-top:8px">과녁 화면에서 <b>맞은 자리를 길게 누르면</b> 다음 칸에 자리와 함께 들어갑니다. 습사 칸을 <b>꾹 누르고 있으면</b> 과녁이 크게 떠오릅니다. 손가락을 옮겨 맞은 자리에 놓고 떼면 기록되고, 과녁 밖에 놓으면 그 방향(넘음·짧음·왼쪽·오른쪽)으로 빠진 불로 표시됩니다. 빈 칸을 짧게 누르면 그 자리에 바로 찍히고, 표시된 칸을 한 번 더 누르면 되돌립니다.</div>
       <div class="row" style="margin-top:10px"><button class="btn" id="sjUndo">↶ 마지막 칸 지우기</button><span class="grow"></span><button class="btn" id="sjClr">습사 지우기</button></div>
@@ -548,6 +551,8 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
   <div class="mbox"></div>
   <div class="ml"></div>
   <div class="mzs"><div class="mz h">위치 모름<br><b>관중</b></div><div class="mz x">위치 모름<br><b>맞지 않음</b></div></div>
+  <div class="mzs"><div class="mz mh">실수했지만<br><b>관중</b></div><div class="mz mx">실수해서<br><b>불</b></div></div>
+  <div class="mzn">실수한 발은 <b>MISS</b>로 남고 적중률 계산에서 빠집니다</div>
 </div>
 <div class="veil" id="vAsk" hidden>
   <div class="sheet" style="max-width:360px">
@@ -2004,20 +2009,20 @@ function magPlace(x, y){
   if (!mag) return;
   const r = mag.sv.getBoundingClientRect(), fx = (x - r.left) / r.width, fy = (y - r.top) / r.height, inside = fx >= 0 && fx <= 1 && fy >= 0 && fy <= 1;
   const over = el => { const b = el.getBoundingClientRect(); return x >= b.left && x <= b.right && y >= b.top && y <= b.bottom; };
-  const zh = over(mag.zh), zx = over(mag.zx);
-  mag.where = inside ? 'in' : zh ? 'zh' : zx ? 'zx' : 'out'; mag.fx = fx; mag.fy = fy;
-  mag.zh.classList.toggle('on', zh); mag.zx.classList.toggle('on', zx);
+  const zh = over(mag.zh), zx = over(mag.zx), mh = over(mag.mh), mx = over(mag.mx);
+  mag.where = inside ? 'in' : zh ? 'zh' : zx ? 'zx' : mh ? 'mh' : mx ? 'mx' : 'out'; mag.fx = fx; mag.fy = fy;
+  mag.zh.classList.toggle('on', zh); mag.zx.classList.toggle('on', zx); mag.mh.classList.toggle('on', mh); mag.mx.classList.toggle('on', mx);
   const q = { z: (clamp(fx, 0, 1) - 0.5) * CV.SZ, y: CV.Y0 + (1 - clamp(fy, 0, 1)) * CV.SY };
   mag.dot.style.display = inside ? 'block' : 'none';
   mag.dot.style.left = (clamp(fx, 0, 1) * 100) + '%'; mag.dot.style.top = (clamp(fy, 0, 1) * 100) + '%';
   mag.dot.className = 'mdot ' + (isHit(q) ? 'h' : 'x');
-  mag.lab.textContent = inside ? (isHit(q) ? '관중' : `불 · ${missZone(q).name}`) : zh ? '관중 (위치 모름)' : zx ? '맞지 않음 (위치 모름)' : '그림 밖에서 떼면 취소';
+  mag.lab.textContent = inside ? (isHit(q) ? '관중' : `불 · ${missZone(q).name}`) : zh ? '관중 (위치 모름)' : zx ? '맞지 않음 (위치 모름)' : mh ? '실수 · 관중 (MISS, 적중률에서 뺌)' : mx ? '실수 · 불 (MISS, 적중률에서 뺌)' : '그림 밖에서 떼면 취소';
 }
 function magOpen(td, x, y){
   const r = +td.dataset.r, a = +td.dataset.a, c = S.sheet[r][a], el = $('mag');
   el.querySelector('.mt').textContent = `${r + 1}순 ${a + 1}시 — 손가락을 옮겨 맞은 자리에 놓고 떼세요`;
   const box = el.querySelector('.mbox'); box.innerHTML = cellSVG(c && c.z != null ? c : null).replace('opacity="0.5"', 'opacity="1"') + '<div class="mdot"></div>';
-  mag = { r, a, sv: box.querySelector('svg'), dot: box.querySelector('.mdot'), lab: el.querySelector('.ml'), zh: el.querySelector('.mz.h'), zx: el.querySelector('.mz.x'), where: 'out' };
+  mag = { r, a, sv: box.querySelector('svg'), dot: box.querySelector('.mdot'), lab: el.querySelector('.ml'), zh: el.querySelector('.mz.h'), zx: el.querySelector('.mz.x'), mh: el.querySelector('.mz.mh'), mx: el.querySelector('.mz.mx'), where: 'out' };
   el.querySelectorAll('.mz').forEach(z => z.classList.remove('on')); el.hidden = false; lpCellFired = true;
   try { navigator.vibrate && navigator.vibrate(15); } catch (er) {}
   magPlace(x, y);
@@ -2031,6 +2036,9 @@ function magClose(){
     dropHit(c); S.sheet[r][a] = { z: q.z, y: q.y, hit: isHit(q), t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), ...(c && c.miss ? { miss: true } : {}) };
   } else if (where === 'zh' || where === 'zx') {   // 위치 모름: ○ / × 로만
     dropHit(c); S.sheet[r][a] = { hit: where === 'zh', t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap(), ...(c && c.miss ? { miss: true } : {}) };
+  } else if (where === 'mh' || where === 'mx') {   // 실수한 발: MISS로 남기고 적중률에서 뺀다
+    dropHit(c); S.sheet[r][a] = { hit: where === 'mh', miss: true, t: Date.now(), manual: true, wd: windSnap(), ap: aimSnap() };
+    toast(`${r + 1}순 ${a + 1}시 실수(MISS) ${where === 'mh' ? '관중' : '불'} — 적중률에서 뺍니다`);
   } else return;
   saveS(); renderSheet(); renderHits(); draw();
 }
@@ -3227,6 +3235,7 @@ renderHits();
         const ox = tx + tw / 2, oy = ty + th / 2; g.lineWidth = 2.6; g.strokeStyle = cell.hit ? '#c62828' : '#555'; g.beginPath();
         if (cell.hit) g.arc(ox, oy, 10, 0, Math.PI * 2); else { g.moveTo(ox - 8, oy - 8); g.lineTo(ox + 8, oy + 8); g.moveTo(ox + 8, oy - 8); g.lineTo(ox - 8, oy + 8); }
         g.stroke();
+        if (cell.miss) { g.save(); g.fillStyle = '#d9901a'; g.beginPath(); g.roundRect ? g.roundRect(ox - 15, ty - 9, 30, 13, 3) : g.rect(ox - 15, ty - 9, 30, 13); g.fill(); g.fillStyle = '#fff'; g.font = '800 9.5px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('MISS', ox, ty - 2.5); g.restore(); }
         if (cell.wd) { const { sp, vx, vy } = windVec(cell.wd), col = windCol(sp), mx = tx + tw + 16, my = ty + 14; g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round'; g.lineWidth = 2;
           if (sp >= 0.1) { g.beginPath(); g.moveTo(mx - vx * 8, my - vy * 8); g.lineTo(mx + vx * 3, my + vy * 3); g.stroke(); g.beginPath(); g.moveTo(mx + vx * 8, my + vy * 8); g.lineTo(mx + vx * 1.5 - vy * 3.8, my + vy * 1.5 + vx * 3.8); g.lineTo(mx + vx * 1.5 + vy * 3.8, my + vy * 1.5 - vx * 3.8); g.fill(); }
           else { g.lineWidth = 1.5; g.beginPath(); g.arc(mx, my, 3, 0, Math.PI * 2); g.stroke(); }
