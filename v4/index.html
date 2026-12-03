@@ -313,7 +313,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 .tmsg{margin:0 0 6px;padding:6px 10px;min-height:calc(2.7em + 12px);box-sizing:border-box;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-radius:8px;background:#fbefed;border:1px solid #efc9c4;color:#7a1f17;font-size:13px;font-weight:700;line-height:1.35;transition:background .3s}.tmsg.flash{background:#f6d6d1}.tmsg.idle{background:#f5f2ec;border-color:var(--line);color:var(--ink2);font-weight:600}
 #vTerLib{z-index:70;padding-top:calc(16px + env(safe-area-inset-top))}
 #vExp{z-index:75}
-.sjt th .rw{display:block;font-size:10.5px;font-weight:800;line-height:1.2;color:#2864dc;letter-spacing:-.3px;margin-top:3px;white-space:nowrap}.sjt th .rw i{font-style:normal;color:#d9901a;margin-left:1px}.sjt tr.cur th .rw{color:#a9cbff}
+.sjt th .rw{display:flex;align-items:center;justify-content:center;gap:1px;margin-top:2px;white-space:nowrap}.sjt th .wi{display:flex;flex-direction:column;align-items:center;line-height:1}.sjt th .wi b{font-size:10.5px;font-weight:900;margin-top:-1px}.sjt tr.cur th .wi svg{background:rgba(255,255,255,.9);border-radius:50%}.sjt th .rw i{font-style:normal;color:#d9901a;margin-left:1px}.sjt tr.cur th .wi b{filter:brightness(1.6)}
 #vExp{padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}#vExp .expsheet{display:flex;flex-direction:column;max-height:100%;box-sizing:border-box;overflow:hidden}#vExp .expsheet h2{flex:none}#vExp .expwrap{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:10px}#vExp .expsheet .hint,#vExp .expsheet .row{flex:none}#vExp .expsheet .row .btn{white-space:nowrap;padding-left:8px;padding-right:8px}   /* 그림이 길어도 저장 버튼은 늘 보이게 */
 .calsnap{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.calsnap figure{margin:0;flex:0 0 120px}.calsnap img{width:120px;border-radius:8px;border:1px solid var(--line);display:block}.calsnap figcaption{font-size:11.5px;color:var(--ink2);text-align:center;margin-top:2px}
 .calnote{flex:1;min-width:0;background:#fff;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:0 10px 10px 0;padding:8px 10px;font-size:13.5px;line-height:1.5}.calnote b{color:var(--red);font-size:12.5px;display:block;margin-bottom:2px}.calnote div{white-space:pre-wrap;word-break:break-word;max-height:220px;overflow:auto}
@@ -505,7 +505,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
   <div class="page" id="pg2">
     <div class="sj">
       <div class="sj-h"><b id="sjDate"></b><span class="grow"></span><span id="sjSum"></span></div>
-      <div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)</div>
+      <div class="sjtip">👆 <b>과녁 그림을 길게 누르세요</b> — 크게 떠오르면 맞은 자리로 옮겨 놓고 손을 떼세요<br>↩️ 표시된 칸을 <b>한 번 더 누르면 되돌립니다</b> (지워짐)<br>🌬 순 번호 아래 <b>화살표 = 그 순의 바람</b> (위가 과녁 쪽, 화살표가 바람이 불어 가는 방향 · 숫자는 m/s · <span style="color:#6f8f6a">약</span>→<span style="color:#2864dc">보통</span>→<span style="color:#e08a00">셈</span>→<span style="color:#c62828">매우 셈</span>)</div>
       <table class="sjt" id="sjTbl"></table>
       <div class="hint" style="margin-top:8px">과녁 화면에서 <b>맞은 자리를 길게 누르면</b> 다음 칸에 자리와 함께 들어갑니다. 습사 칸을 <b>꾹 누르고 있으면</b> 과녁이 크게 떠오릅니다. 손가락을 옮겨 맞은 자리에 놓고 떼면 기록되고, 과녁 밖에 놓으면 그 방향(넘음·짧음·왼쪽·오른쪽)으로 빠진 불로 표시됩니다. 빈 칸을 짧게 누르면 그 자리에 바로 찍히고, 표시된 칸을 한 번 더 누르면 되돌립니다.</div>
       <div class="row" style="margin-top:10px"><button class="btn" id="sjUndo">↶ 마지막 칸 지우기</button><span class="grow"></span><button class="btn" id="sjClr">습사 지우기</button></div>
@@ -1931,10 +1931,20 @@ function dropHit(c){ if (c && c.t && !c.manual) { const i = (S.hits || []).findI
 // 순마다 바람: 한 발 기록할 때 그 순간 후찰풍세의 바람(맞·순·좌·우)을 함께 남기고, 순 번호 아래에 보여 준다
 const windSnap = () => ({ x: Math.round(S.w.x * 10) / 10, z: Math.round(S.w.z * 10) / 10, pw: S.pw || 0 });
 const wShort = w => { if (!w) return ''; const a = []; if (Math.abs(w.x) >= 0.1) a.push(`${w.x < 0 ? '맞' : '순'}${Math.abs(w.x).toFixed(1)}`); if (Math.abs(w.z) >= 0.1) a.push(`${w.z > 0 ? '좌' : '우'}${Math.abs(w.z).toFixed(1)}`); return a.length ? a.join(' ') : '무풍'; };
+// 바람 화살표: 위 = 과녁 쪽. 화살표는 바람이 불어 가는 방향, 길이·굵기·색은 세기
+const windCol = sp => sp < 1.5 ? '#6f8f6a' : sp < 3 ? '#2864dc' : sp < 5 ? '#e08a00' : '#c62828';
+function windVec(w){ const sp = Math.hypot(w.x, w.z); return { sp, vx: sp ? w.z / sp : 0, vy: sp ? -w.x / sp : 0 }; }
+function windIcon(w){
+  const { sp, vx, vy } = windVec(w), col = windCol(sp);
+  if (sp < 0.1) return '<span class="wi"><svg viewBox="0 0 32 32" width="30" height="30"><circle cx="16" cy="16" r="5" fill="none" stroke="#9a9184" stroke-width="2"/></svg><b style="color:#9a9184">무풍</b></span>';
+  const L = 7 + Math.min(sp, 6) * 1.25, sw = 2 + Math.min(sp, 6) * 0.35, x1 = 16 - vx * L, y1 = 16 - vy * L, x2 = 16 + vx * L, y2 = 16 + vy * L;
+  const hx = -vy, hy = vx, hl = 4 + sw;   // 화살촉
+  return `<span class="wi"><svg viewBox="0 0 32 32" width="30" height="30"><line x1="16" y1="2" x2="16" y2="7" stroke="#c9bfae" stroke-width="2"/><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x2 - vx * hl * 0.6).toFixed(1)}" y2="${(y2 - vy * hl * 0.6).toFixed(1)}" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/><path d="M${x2.toFixed(1)} ${y2.toFixed(1)} L${(x2 - vx * hl + hx * hl * 0.6).toFixed(1)} ${(y2 - vy * hl + hy * hl * 0.6).toFixed(1)} L${(x2 - vx * hl - hx * hl * 0.6).toFixed(1)} ${(y2 - vy * hl - hy * hl * 0.6).toFixed(1)} Z" fill="${col}"/></svg><b style="color:${col}">${sp.toFixed(1)}</b></span>`;
+}
 function rowWind(row){
   const ws = row.filter(c => c && c.wd).map(c => c.wd); if (!ws.length) return '';
   const f = ws[0], l = ws[ws.length - 1], ch = Math.abs(f.x - l.x) > 0.25 || Math.abs(f.z - l.z) > 0.25;
-  return `<span class="rw">${wShort(f).replace(' ', '<br>')}${ch ? '<i title="순 중간에 바람을 바꿈">↻</i>' : ''}</span>`;   // 순에 들어갈 때의 바람 (중간에 바꿨으면 ↻)
+  return `<span class="rw">${windIcon(f)}${ch ? '<i title="순 중간에 바람을 바꿈">↻</i>' : ''}</span>`;   // 순에 들어갈 때의 바람 (중간에 바꿨으면 ↻)
 }
 function renderSheet(){
   const dt = new Date(S.date + 'T00:00:00');
@@ -3181,13 +3191,18 @@ renderHits();
     // 시수표
     let y = py + panelH + 40;
     g.fillStyle = '#2b2620'; g.font = '800 16px sans-serif'; g.fillText(`시수표  ${st.shots ? `${st.shots}시 ${st.hits}중` : '기록 없음'}`, PAD, y); y += 26;
-    const cw = (W - PAD * 2 - 90) / 5;
-    g.font = '700 12px sans-serif'; g.fillStyle = '#6b6258'; g.fillText('순', PAD + 8, y); [1, 2, 3, 4, 5].forEach(i => g.fillText(`${i}시`, PAD + 44 + (i - 1) * cw + cw / 2 - 9, y)); g.fillText('중', W - PAD - 30, y); y += 18;
+    const cw = (W - PAD * 2 - 112) / 5, C0 = PAD + 66;
+    g.font = '700 12px sans-serif'; g.fillStyle = '#6b6258'; g.fillText('순', PAD + 8, y); [1, 2, 3, 4, 5].forEach(i => g.fillText(`${i}시`, C0 + (i - 1) * cw + cw / 2 - 9, y)); g.fillText('중', W - PAD - 30, y); y += 18;
     (rows.length ? rows : [[null, null, null, null, null]]).forEach((r, ri) => {
       g.strokeStyle = '#e4dbcc'; g.beginPath(); g.moveTo(PAD, y - 4); g.lineTo(W - PAD, y - 4); g.stroke();
       g.fillStyle = '#2b2620'; g.font = '700 14px sans-serif'; g.fillText(rows.length ? String(S.sheet.indexOf(r) + 1) : '-', PAD + 10, y + 1);
-      { const wd = r.find(c => c && c.wd); if (wd) { g.font = '700 9px sans-serif'; g.fillStyle = '#2864dc'; g.fillText(wShort(wd.wd), PAD + 2, y + 17); } }
-      let hn = 0; r.forEach((cell, a) => { const cx = PAD + 44 + a * cw + cw / 2, cy = y + 11; if (!cell) return; if (cell.hit) hn++;
+      { const wd = r.find(c => c && c.wd); if (wd) { const { sp, vx, vy } = windVec(wd.wd), col = windCol(sp), cx = PAD + 34, cy = y + 10;
+        g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round';
+        if (sp >= 0.1) { const L = 5 + Math.min(sp, 6) * 1.0; g.lineWidth = 1.6 + Math.min(sp, 6) * 0.25; g.beginPath(); g.moveTo(cx - vx * L, cy - vy * L); g.lineTo(cx + vx * L * 0.55, cy + vy * L * 0.55); g.stroke();
+          const hx = -vy, hy = vx; g.beginPath(); g.moveTo(cx + vx * L, cy + vy * L); g.lineTo(cx + vx * L * 0.3 + hx * 3.6, cy + vy * L * 0.3 + hy * 3.6); g.lineTo(cx + vx * L * 0.3 - hx * 3.6, cy + vy * L * 0.3 - hy * 3.6); g.fill(); }
+        else { g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 3, 0, Math.PI * 2); g.stroke(); }
+        g.font = '800 10px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(sp >= 0.1 ? sp.toFixed(1) : '무풍', cx + 12, cy + 1); g.restore(); } }
+      let hn = 0; r.forEach((cell, a) => { const cx = C0 + a * cw + cw / 2, cy = y + 11; if (!cell) return; if (cell.hit) hn++;
         g.lineWidth = 2.6; g.strokeStyle = cell.hit ? '#c62828' : '#555'; g.beginPath();
         if (cell.hit) g.arc(cx, cy, 9, 0, Math.PI * 2); else { g.moveTo(cx - 7, cy - 7); g.lineTo(cx + 7, cy + 7); g.moveTo(cx + 7, cy - 7); g.lineTo(cx - 7, cy + 7); }
         g.stroke(); });
