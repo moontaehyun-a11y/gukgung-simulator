@@ -313,6 +313,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 .tmsg{margin:0 0 6px;padding:6px 10px;min-height:calc(2.7em + 12px);box-sizing:border-box;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;border-radius:8px;background:#fbefed;border:1px solid #efc9c4;color:#7a1f17;font-size:13px;font-weight:700;line-height:1.35;transition:background .3s}.tmsg.flash{background:#f6d6d1}.tmsg.idle{background:#f5f2ec;border-color:var(--line);color:var(--ink2);font-weight:600}
 #vTerLib{z-index:70;padding-top:calc(16px + env(safe-area-inset-top))}
 #vExp{z-index:75}
+.sjt td.c{position:relative}.sjt .wch{position:absolute;top:1px;right:1px;display:flex;align-items:center;background:rgba(255,255,255,.92);border-radius:9px;padding:0 3px 0 0;box-shadow:0 0 0 1px rgba(0,0,0,.08);pointer-events:none;line-height:1}.sjt .wch b{font-size:9.5px;font-weight:900}
 .sjt th .rw{display:flex;align-items:center;justify-content:center;gap:1px;margin-top:2px;white-space:nowrap}.sjt th .wi{display:flex;flex-direction:column;align-items:center;line-height:1}.sjt th .wi b{font-size:10.5px;font-weight:900;margin-top:-1px}.sjt tr.cur th .wi svg{background:rgba(255,255,255,.9);border-radius:50%}.sjt th .rw i{font-style:normal;color:#d9901a;margin-left:1px}.sjt tr.cur th .wi b{filter:brightness(1.6)}
 #vExp{padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom));box-sizing:border-box}#vExp .expsheet{display:flex;flex-direction:column;max-height:100%;box-sizing:border-box;overflow:hidden}#vExp .expsheet h2{flex:none}#vExp .expwrap{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;border-radius:10px}#vExp .expsheet .hint,#vExp .expsheet .row{flex:none}#vExp .expsheet .row .btn{white-space:nowrap;padding-left:8px;padding-right:8px}   /* 그림이 길어도 저장 버튼은 늘 보이게 */
 .calsnap{display:flex;gap:10px;align-items:flex-start;margin-top:10px}.calsnap figure{margin:0;flex:0 0 120px}.calsnap img{width:120px;border-radius:8px;border:1px solid var(--line);display:block}.calsnap figcaption{font-size:11.5px;color:var(--ink2);text-align:center;margin-top:2px}
@@ -1941,6 +1942,12 @@ function windIcon(w){
   const hx = -vy, hy = vx, hl = 4 + sw;   // 화살촉
   return `<span class="wi"><svg viewBox="0 0 32 32" width="30" height="30"><line x1="16" y1="2" x2="16" y2="7" stroke="#c9bfae" stroke-width="2"/><line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${(x2 - vx * hl * 0.6).toFixed(1)}" y2="${(y2 - vy * hl * 0.6).toFixed(1)}" stroke="${col}" stroke-width="${sw.toFixed(1)}" stroke-linecap="round"/><path d="M${x2.toFixed(1)} ${y2.toFixed(1)} L${(x2 - vx * hl + hx * hl * 0.6).toFixed(1)} ${(y2 - vy * hl + hy * hl * 0.6).toFixed(1)} L${(x2 - vx * hl - hx * hl * 0.6).toFixed(1)} ${(y2 - vy * hl - hy * hl * 0.6).toFixed(1)} Z" fill="${col}"/></svg><b style="color:${col}">${sp.toFixed(1)}</b></span>`;
 }
+// 순 중간에 바람이 바뀐 발: 그 칸 오른쪽 위에 바뀐 바람을 작은 화살표로
+const wDiff = (a, b) => a && b && (Math.abs(a.x - b.x) > 0.25 || Math.abs(a.z - b.z) > 0.25);
+function changedAt(row, a){ const c = row[a]; if (!c || !c.wd) return null; for (let i = a - 1; i >= 0; i--) { if (row[i] && row[i].wd) return wDiff(row[i].wd, c.wd) ? c.wd : null; } return null; }
+function windMini(w){ const { sp, vx, vy } = windVec(w), col = windCol(sp), L = 5.5;
+  const arr = sp < 0.1 ? `<circle cx="9" cy="9" r="3" fill="none" stroke="#9a9184" stroke-width="1.6"/>` : `<line x1="${(9 - vx * L).toFixed(1)}" y1="${(9 - vy * L).toFixed(1)}" x2="${(9 + vx * L * 0.4).toFixed(1)}" y2="${(9 + vy * L * 0.4).toFixed(1)}" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/><path d="M${(9 + vx * L).toFixed(1)} ${(9 + vy * L).toFixed(1)} L${(9 + vx * L * 0.1 - vy * 3.2).toFixed(1)} ${(9 + vy * L * 0.1 + vx * 3.2).toFixed(1)} L${(9 + vx * L * 0.1 + vy * 3.2).toFixed(1)} ${(9 + vy * L * 0.1 - vx * 3.2).toFixed(1)} Z" fill="${col}"/>`;
+  return `<span class="wch" title="여기서 바람이 바뀜"><svg viewBox="0 0 18 18" width="17" height="17">${arr}</svg><b style="color:${col}">${sp < 0.1 ? '0' : sp.toFixed(1)}</b></span>`; }
 function rowWind(row){
   const ws = row.filter(c => c && c.wd).map(c => c.wd); if (!ws.length) return '';
   const f = ws[0], l = ws[ws.length - 1], ch = Math.abs(f.x - l.x) > 0.25 || Math.abs(f.z - l.z) > 0.25;
@@ -1956,7 +1963,7 @@ function renderSheet(){
     const cells = row.map((c, a) => {
       if (!c) return `<td class="c e" data-r="${r}" data-a="${a}">${cellSVG(null)}</td>`;
       m++; shots++; if (c.hit) { n++; hits++; } if (c.miss) { misses++; if (c.hit) missHits++; }
-      return `<td class="c${c.miss ? ' miss' : ''}" data-r="${r}" data-a="${a}">${cellSVG(c, true)}${c.miss ? '<span class="missb">MISS</span>' : ''}</td>`;
+      const chw = changedAt(row, a); return `<td class="c${c.miss ? ' miss' : ''}" data-r="${r}" data-a="${a}">${cellSVG(c, true)}${c.miss ? '<span class="missb">MISS</span>' : ''}${chw ? windMini(chw) : ''}</td>`;
     }).join('');
     h += `<tr class="${nc && nc[0] === r ? 'cur' : ''}"><th>${r + 1}${rowWind(row)}</th>${cells}<td class="n${n === 5 ? ' full' : ''}">${m ? n : ''}</td></tr>`;
   });
@@ -2060,7 +2067,7 @@ function sheetTableHTML(sh){
   let h = '<tr><th style="width:13%">순</th>' + [1, 2, 3, 4, 5].map(i => `<th>${i}시</th>`).join('') + '<th style="width:13%">중</th></tr>';
   sh.forEach((row, r) => {
     if (!row.some(Boolean)) return;
-    let n = 0; const cells = row.map(c => { if (!c) return '<td class="c"></td>'; if (c.hit) n++; return `<td class="c${c.miss ? ' miss' : ''}">${cellSVG(c, true)}${c.miss ? '<span class="missb">MISS</span>' : ''}</td>`; }).join('');
+    let n = 0; const cells = row.map((c, a) => { if (!c) return '<td class="c"></td>'; if (c.hit) n++; const chw = changedAt(row, a); return `<td class="c${c.miss ? ' miss' : ''}">${cellSVG(c, true)}${c.miss ? '<span class="missb">MISS</span>' : ''}${chw ? windMini(chw) : ''}</td>`; }).join('');
     h += `<tr><th>${r + 1}${rowWind(row)}</th>${cells}<td class="n${n === 5 ? ' full' : ''}">${n}</td></tr>`;
   });
   return h;
@@ -3203,6 +3210,9 @@ renderHits();
         else { g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, 3, 0, Math.PI * 2); g.stroke(); }
         g.font = '800 10px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(sp >= 0.1 ? sp.toFixed(1) : '무풍', cx + 12, cy + 1); g.restore(); } }
       let hn = 0; r.forEach((cell, a) => { const cx = C0 + a * cw + cw / 2, cy = y + 11; if (!cell) return; if (cell.hit) hn++;
+        { const chw = changedAt(r, a); if (chw) { const { sp, vx, vy } = windVec(chw), col = windCol(sp), mx = cx + 20, my = cy - 4; g.save(); g.strokeStyle = col; g.fillStyle = col; g.lineCap = 'round'; g.lineWidth = 1.6;
+          if (sp >= 0.1) { g.beginPath(); g.moveTo(mx - vx * 5, my - vy * 5); g.lineTo(mx + vx * 2, my + vy * 2); g.stroke(); g.beginPath(); g.moveTo(mx + vx * 5, my + vy * 5); g.lineTo(mx + vx * 0.5 - vy * 2.6, my + vy * 0.5 + vx * 2.6); g.lineTo(mx + vx * 0.5 + vy * 2.6, my + vy * 0.5 - vx * 2.6); g.fill(); }
+          g.font = '800 8px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'middle'; g.fillText(sp.toFixed(1), mx + 7, my + 1); g.restore(); } }
         g.lineWidth = 2.6; g.strokeStyle = cell.hit ? '#c62828' : '#555'; g.beginPath();
         if (cell.hit) g.arc(cx, cy, 9, 0, Math.PI * 2); else { g.moveTo(cx - 7, cy - 7); g.lineTo(cx + 7, cy + 7); g.moveTo(cx + 7, cy - 7); g.lineTo(cx - 7, cy + 7); }
         g.stroke(); });
