@@ -53,7 +53,8 @@ main{position:absolute;inset:var(--hh) 0 0 0;overflow:hidden}
 .pst{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none}
 .ppill{padding:4px 10px;border-radius:999px;font-size:15px;font-weight:900;color:#fff;white-space:nowrap;line-height:1.2}
 .ppill.hi{background:#d9791a}.ppill.lo{background:#3f6fb0}.ppill.mid{background:#8e9a7d}
-.pair{font-size:10.5px;letter-spacing:-.2px;font-weight:800;white-space:nowrap;line-height:1.2}.pair.hi{color:#b5532a}.pair.lo{color:#2f6aa8}.pair.mid{color:var(--ink2)}
+.pair{border:0;background:none;padding:0;font-family:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:2px;font-size:10.5px;letter-spacing:-.2px;font-weight:800;white-space:nowrap;line-height:1.2}.rhoChips{display:flex;flex-wrap:wrap;gap:6px}.rhoChips button{flex:1 1 30%;border:1px solid #d8cfbf;background:#fbf8f2;border-radius:10px;padding:7px 4px;font:inherit;font-size:12px;line-height:1.3;cursor:pointer}.rhoChips button b{display:block;font-size:13px}.rhoChips button.on{background:var(--red,#c8362b);color:#fff;border-color:transparent}
+.pair.hi{color:#b5532a}.pair.lo{color:#2f6aa8}.pair.mid{color:var(--ink2)}
 .phpa{font-size:10.5px;color:var(--ink2);white-space:nowrap}
 .pbadge{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:900;color:#fff;line-height:1}
 .pbadge.hi{background:#d9791a}.pbadge.lo{background:#3f6fb0}.pbadge.mid{background:#9aa48a}
@@ -420,6 +421,8 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <ul>
         <li><b>📍 날씨 스캔</b>: 지금 위치와 과녁 방향을 정하면 바람·기압·공기밀도를 읽어 과녁 위에 오늘의 표를 그립니다.</li>
         <li>위 상태줄에 <b>고기압·저기압·평기압</b>과 <b>공기밀도</b>가 나옵니다. 아래 글로 바람 상황을 풀어 줍니다.</li>
+        <li>상태줄의 <b>공기밀도 ✎</b>를 누르면 공기밀도를 <b>직접 넣을 수</b> 있습니다. 한겨울·쌀쌀함·보통·따뜻함·한여름 중에 고르거나, 현장 기온을 넣어 계산합니다. 직접 넣은 값에는 ✋가 붙고, <b>스캔 값</b>으로 되돌리거나 <b>반영 끄기</b>로 뺄 수 있습니다.</li>
+        <li><b>⬇ 누르는 바람 · ⬆ 올리는 바람</b> 버튼의 칸 수 = 날씨 스캔(주변 대비 기압 차 + 공기밀도)이 자동으로 정한 칸 + 내가 누른 칸입니다. 스캔하면 자동 값이 바로 버튼에 들어가고, 현장 느낌대로 한 칸씩 더하거나 뺍니다. 새로 스캔하면 내 조정은 0에서 다시 시작합니다.</li>
         <li><b>☝ 직접</b>: 화면 가장자리 바람 버튼으로 맞바람·순바람·좌우 바람을 직접 맞춥니다. 현장 바람이 예보와 다를 때 씁니다.</li>
         <li><b>〰 안내선</b>: 표 둘레에 안내 고리를 보여 줍니다.</li>
         <li><b>🎯 표 테스트</b>: 쏜 뒤 맞은 자리를 찍으면 표 간격을 고쳐 줍니다 (기본표 자리는 그대로).</li>
@@ -553,6 +556,20 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
   <div class="mzs"><div class="mz h">위치 모름<br><b>관중</b></div><div class="mz x">위치 모름<br><b>맞지 않음</b></div></div>
   <div class="mzs"><div class="mz mh">실수했지만<br><b>관중</b></div><div class="mz mx">실수해서<br><b>맞지 않음</b></div></div>
   <div class="mzn">실수한 발은 <b>MISS</b>로 남고 적중률 계산에서 빠집니다</div>
+</div>
+<div class="veil" id="vRho" hidden>
+  <div class="sheet" style="max-width:380px">
+    <h2>공기밀도 직접 넣기</h2>
+    <p class="hint" style="margin:2px 0 8px">현장에서 느낀 날씨로 공기가 얼마나 무거운지 맞추세요. 무거울수록 화살이 덜 가서 표가 위로 갑니다.</p>
+    <div style="text-align:center;margin:4px 0 2px"><b id="rhoBig" style="font-size:26px"></b><div class="hint" id="rhoSub" style="margin:2px 0 0"></div></div>
+    <input type="range" id="rhoS" min="-10" max="10" step="0.5" style="width:100%">
+    <div class="row" style="justify-content:space-between;font-size:11px;color:var(--ink2);margin:-2px 2px 8px"><span>◀ 가벼움 (덥고 습함)</span><span>무거움 (춥고 맑음) ▶</span></div>
+    <div class="rhoChips" id="rhoChips"></div>
+    <div class="row" style="align-items:center;gap:8px;margin:10px 0 4px"><label for="rhoT" style="font-size:13px;font-weight:700;white-space:nowrap">현장 기온으로 계산</label><input id="rhoT" type="number" inputmode="decimal" placeholder="°C" style="width:70px;padding:7px;border:1px solid var(--line,#ccc);border-radius:9px;font-size:15px"><button class="btn" id="rhoTGo" type="button">계산</button></div>
+    <p class="hint" id="rhoNote" style="margin:4px 0 10px"></p>
+    <div class="row"><button class="btn red grow" id="rhoOk" type="button">적용</button><button class="btn grow" id="rhoScanBack" type="button">스캔 값</button><button class="btn grow" id="rhoOff" type="button">반영 끄기</button></div>
+    <button class="btn" id="rhoCancel" type="button" style="width:100%;margin-top:8px">닫기</button>
+  </div>
 </div>
 <div class="veil" id="vAsk" hidden>
   <div class="sheet" style="max-width:360px">
@@ -763,7 +780,12 @@ const dShift = () => (P.kRho ?? 0.10) * rhoPct();
 const perOf = (ex, o = P) => ex < 0 ? (o.perHpaLo ?? o.perHpa) : o.perHpa;   // 고기압/저기압 간격을 따로
 const pShift = () => perOf(excess(S.pressure)) * excess(S.pressure);          // 고기압 → 화살이 덜 가므로 위로, 저기압 → 아래로
 // 현장에서 손으로 느끼는 누르는 바람(+칸)·올리는 바람(−칸): 기압계와 상관없이 칸마다 고기압·저기압 간격만큼 표를 올리고 내린다
-const pwShift = () => { const n = S.pw || 0; return n > 0 ? n * P.perHpa : n * (P.perHpaLo ?? P.perHpa); };
+// 누르는·올리는 바람 버튼 칸 = 자동(주변 대비 기압 차 + 공기 밀도를 칸으로 바꾼 값) + 내가 누른 칸(S.pw)
+const dEqN = () => { const d = dShift(); return d / (d >= 0 ? P.perHpa : (P.perHpaLo ?? P.perHpa)) || 0; };
+const pAutoN = () => excess(S.pressure) + dEqN();
+const pTotN = () => Math.round(pAutoN() + (S.pw || 0));
+const pwF = n => n > 0 ? n * P.perHpa : n * (P.perHpaLo ?? P.perHpa);
+const pwShift = () => { const a = pAutoN(); return pwF(a + (S.pw || 0)) - pwF(a); };   // 내가 누른 칸: 지금 쪽(고/저)의 칸 간격으로
 const center0 = () => ({ z: P.baseZ || 0, y: P.baseY + pShift() + dShift() + pwShift() });      // 바람 안내선 0 = 무풍 기준 표 (사람마다 좌우로 쏠린 기준표 반영)
 // 화살 길 바람: 지형 반영이 켜져 있으면 지형지물을 거친 예상 바람, 아니면 열린 곳 바람 그대로
 const effW = () => (window.terrainWind && P.useTerrain !== false && window.terrainWind(S.w)) || S.w;
@@ -902,7 +924,7 @@ function renderWxCard(){
   if (T3 && !$('v3d').hidden) update3d();
   const L = S.wx, src = L ? `${(L.time || '').slice(11, 16)} ${L.range ? L.range + ' · ' : ''}${DIR16n(L.dir)}풍 ${fmt(L.v)} m/s${L.gust != null ? ` (돌풍 ${fmt(L.gust)})` : ''}` : '날씨 직접 맞추기';
   const pe = excess(S.pressure), pb = pe > 0 ? ['고', 'hi'] : pe < 0 ? ['저', 'lo'] : ['평', 'mid'];
-  $('wxCard').innerHTML = `<div class="pst"><span class="ppill ${pb[1]}">${pb[0]}기압</span>${S.rho ? (() => { const r = rhoPct(), k = r >= 1 ? 'hi' : r <= -1 ? 'lo' : 'mid'; return `<span class="pair ${k}">공기밀도 ${k === 'hi' ? '높음' : k === 'lo' ? '낮음' : '보통'} ${r >= 0 ? '+' : ''}${r.toFixed(1)}%</span>`; })() : `<span class="phpa">${S.pressure} hPa</span>`}</div>${windSVG(S.w)}<div class="t" style="flex:1"><b>${shortWind(S.w)}</b><small>${src}</small></div>`;
+  $('wxCard').innerHTML = `<div class="pst"><span class="ppill ${pb[1]}">${pb[0]}기압</span>${S.rho ? (() => { const r = rhoPct(), k = r >= 1 ? 'hi' : r <= -1 ? 'lo' : 'mid'; return `<button type="button" class="pair ${k}" id="rhoPill">공기밀도 ${k === 'hi' ? '높음' : k === 'lo' ? '낮음' : '보통'} ${r >= 0 ? '+' : ''}${r.toFixed(1)}%${S.rhoMan ? ' ✋' : ''} ✎</button>`; })() : `<span class="phpa">${S.pressure} hPa</span><button type="button" class="pair mid" id="rhoPill">공기밀도 넣기 ✎</button>`}</div>${windSVG(S.w)}<div class="t" style="flex:1"><b>${shortWind(S.w)}</b><small>${src}</small></div>`;
   const bf = document.querySelector('#hitRow .brief'); if (bf) bf.innerHTML = briefing();   // 아래 브리핑도 함께
 }
 
@@ -922,7 +944,7 @@ function syncSliders(){
   // 표가 왜 움직였는지: 기압(주변 대비)·공기 밀도·바람 몫을 따로 보여 준다
   const ps = cm(pShift()), ds = cm(dShift()), ws = cm(-P.kx * effW().x), sg = v => `${v > 0 ? '↑' : '↓'}${Math.abs(v)}`;
   const pws = cm(pwShift());
-  const why = [ps && `기압 ${sg(ps)}`, pws && `${pws > 0 ? '누르는' : '올리는'} 바람 ${sg(pws)}`, ds && `공기 ${sg(ds)}`, ws && `앞뒤바람 ${sg(ws)}`].filter(Boolean);
+  const why = [ps && `기압 ${sg(ps)}`, pws && `내 조정 ${sg(pws)}`, ds && `공기 ${sg(ds)}`, ws && `앞뒤바람 ${sg(ws)}`].filter(Boolean);
   $('aimWords').innerHTML = aimWords(aim()) + (why.length ? `<span class="why"> · ${why.join(' · ')} cm</span>` : '');
 }
 function onSlide(){
@@ -1124,7 +1146,7 @@ function placeNudges(){
   $('nR').style.cssText = `right:8px;top:${Math.max(top, midY)}px`;
   $('pDn').style.cssText = `right:8px;top:${by}px`;
   $('pUp').style.cssText = `right:62px;top:${by}px`;
-  const pn = S.pw || 0;
+  const pn = pTotN();
   $('pDnv').textContent = pn > 0 ? `${pn}칸` : ''; $('pUpv').textContent = pn < 0 ? `${-pn}칸` : '';
   const v = S.w;
   $('nUv').textContent = v.x < -0.05 ? fmt(-v.x) : ''; $('nDv').textContent = v.x > 0.05 ? fmt(v.x) : '';
@@ -1167,8 +1189,10 @@ function showPressureSign(p){
 }
 function pNudge(up){   // 기압계(S.pressure)는 그대로 두고, 손으로 느낀 누르는/올리는 바람만 한 칸씩
   S.pw = clamp((S.pw || 0) + (up ? 1 : -1), -10, 10); saveS(); syncSliders(); renderWxCard(); draw();
-  const n = S.pw, el = $('windSign'), cmv = Math.abs(cm(pwShift()));
-  el.innerHTML = n ? `<b>${n > 0 ? '누르는 바람' : '올리는 바람'} ${Math.abs(n)}칸 · 표 ${n > 0 ? '위로' : '아래로'} ${cmv} cm</b><small>현장에서 느끼는 바람 압력으로 맞춘 값입니다</small>` : '<b>누르는·올리는 바람 없음</b><small>표가 원래 자리로 돌아왔습니다</small>';
+  const n = pTotN(), el = $('windSign'), tot = cm(pShift() + dShift() + pwShift()), sg = v => `${v > 0 ? '+' : ''}${v}`;
+  const ex = excess(S.pressure), de = Math.round(dEqN() * 10) / 10, my = S.pw || 0;
+  const parts = [ex && `기압 ${sg(ex)}`, de && `공기밀도 ${sg(de)}`].filter(Boolean).join(' · ');
+  el.innerHTML = `<b>${n ? `${n > 0 ? '누르는 바람' : '올리는 바람'} ${Math.abs(n)}칸` : '누르는·올리는 바람 없음'} · 표 ${tot ? `${tot > 0 ? '위로' : '아래로'} ${Math.abs(tot)} cm` : '그대로'}</b><small>${parts ? `자동(${parts})` : '자동 0'} ${my ? `+ 내 조정 ${sg(my)}칸` : '· 내 조정 없음'}</small>`;
   el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
   clearTimeout(signT); signT = setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) el.hidden = true; }, 200); }, SIGN_MS);
 }
@@ -1288,8 +1312,8 @@ function briefing(){
   const e = excess(S.pressure);
   if (e > 0) out.push(`${S.pRef != null ? '주변보다 기압이 높아' : '기압이 높아'} 누르는 바람으로 화살이 낮게 갈 수 있습니다.`);
   else if (e < 0) out.push(`${S.pRef != null ? '주변보다 기압이 낮아' : '기압이 낮아'} 올리는 바람으로 화살이 뜰 수 있습니다.`);
-  if ((S.pw || 0) > 0) out.push('현장에서 누르는 바람이 느껴집니다.');
-  else if ((S.pw || 0) < 0) out.push('현장에서 올리는 바람이 느껴집니다.');
+  if ((S.pw || 0) > 0) out.push('현장 느낌으로 누르는 바람을 더했습니다.');
+  else if ((S.pw || 0) < 0) out.push('현장 느낌으로 올리는 바람을 더했습니다.');
   const rp = rhoPct();
   if (S.rho && rp >= 1) out.push('공기 밀도가 높아 화살이 짧아질 수 있습니다.');
   else if (S.rho && rp <= -1) out.push('공기 밀도가 낮아 화살이 길어질 수 있습니다.');
@@ -1472,7 +1496,7 @@ async function ringPressure(pos, signal, model = 'best_match'){
 }
 function applyWx(wx, rg){
   const phi = (wx.dir - rg.bearing) * Math.PI / 180;   // 풍향(불어오는 쪽) − 과녁 방향
-  S.pressure = clamp(Math.round(wx.p), 960, 1050); S.tempC = Math.round(wx.t ?? 15); S.pRef = wx.pRef ?? null; S.rho = wx.rho ?? null; S.sky = wx.code != null ? { code: wx.code, cloud: wx.cloud ?? null, rain: wx.rain ?? 0, day: wx.day ?? 1 } : null;
+  S.pressure = clamp(Math.round(wx.p), 960, 1050); S.tempC = Math.round(wx.t ?? 15); S.pRef = wx.pRef ?? null; S.rho = wx.rho ?? null; S.rhoScan = wx.rho ?? null; S.rhoMan = false; S.pw = 0;   // 새 스캔: 자동 값에서 다시 시작 S.sky = wx.code != null ? { code: wx.code, cloud: wx.cloud ?? null, rain: wx.rain ?? 0, day: wx.day ?? 1 } : null;
   S.w = { x: +clamp(-wx.v * Math.cos(phi), -WMAX, WMAX).toFixed(1), z: +clamp(-wx.v * Math.sin(phi), -WMAX, WMAX).toFixed(1) };
   S.wx = { ...wx, range: rg.name }; S.range = rg.id; S.site = { lat: rg.lat ?? (window.__pos && window.__pos.lat), lon: rg.lon ?? (window.__pos && window.__pos.lon), bearing: rg.bearing, name: rg.name }; saveS();
   const all = ranges(), it = all.find(g => g.id === rg.id); if (it) { it.used = Date.now(); saveRanges(all); }
@@ -1577,7 +1601,33 @@ function renderRgList(){
   el.querySelectorAll('button').forEach(b => b.onclick = () => { const a = ranges(); a.splice(+b.dataset.i, 1); saveRanges(a); renderRgList(); toast('저장된 활터를 지웠습니다. 다음 날씨 읽기 때 방향을 다시 잽니다'); });
 }
 $('dirCancel').onclick = () => { stopCmp(); $('vDir').hidden = true; manual(); };
-function manual(){ S.wx = null; S.pRef = null; S.rho = null; S.sky = null; saveS(); ['vStart', 'vDir', 'vLoc'].forEach(id => $(id).hidden = true); setStep(2); }
+// ---------- 공기밀도 직접 넣기 ----------
+const RHO_CHIPS = [[8, '한겨울', '영하·맑음'], [4, '쌀쌀함', '5 °C 안팎'], [0, '보통', '15 °C'], [-3.5, '따뜻함', '25 °C'], [-7, '한여름', '폭염·습함']];
+let rhoPct0 = 0;
+function rhoShow(){
+  const v = +$('rhoS').value, k = v >= 1 ? ['높음', '#b5532a'] : v <= -1 ? ['낮음', '#2f6aa8'] : ['보통', 'var(--ink2)'], mv = cm((P.kRho ?? 0.10) * v);
+  $('rhoBig').innerHTML = `<span style="color:${k[1]}">${k[0]} ${v > 0 ? '+' : ''}${v.toFixed(1)}%</span>`;
+  $('rhoSub').textContent = `${(RHO0 * (1 + v / 100)).toFixed(3)} kg/m³ · 표 ${mv ? `${mv > 0 ? '위로' : '아래로'} ${Math.abs(mv)} cm` : '그대로'}`;
+  $('rhoChips').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
+}
+function openRho(){
+  rhoPct0 = S.rho ? Math.round(rhoPct() * 2) / 2 : 0; $('rhoS').value = rhoPct0; $('rhoT').value = '';
+  $('rhoChips').innerHTML = RHO_CHIPS.map(([v, a, b]) => `<button type="button" data-v="${v}"><b>${a}</b>${b} · ${v > 0 ? '+' : ''}${v}%</button>`).join('');
+  $('rhoScanBack').hidden = !S.rhoScan; $('rhoOff').hidden = !S.rho;
+  $('rhoNote').textContent = S.rhoScan ? `날씨 스캔 값: ${S.rhoScan.toFixed(3)} kg/m³ (${((S.rhoScan / RHO0 - 1) * 100).toFixed(1)}%)${S.rhoMan ? ' · 지금은 직접 넣은 값을 씁니다' : ''}` : '날씨 스캔을 하면 기온·기압·습도로 자동 계산됩니다.';
+  rhoShow(); $('vRho').hidden = false;
+}
+$('wxCard').addEventListener('click', e => { if (e.target.closest('#rhoPill')) { e.stopPropagation(); openRho(); } });
+$('rhoS').addEventListener('input', rhoShow);
+$('rhoChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('rhoS').value = b.dataset.v; rhoShow(); } });
+$('rhoTGo').onclick = () => { const t = parseFloat($('rhoT').value); if (!isFinite(t)) return toast('기온을 숫자로 넣어 주세요');
+  const r = airDensity(S.wx && S.wx.ps ? S.wx.ps : S.pressure, t, S.wx && S.wx.rh != null ? S.wx.rh : 60); $('rhoS').value = clamp(Math.round((r / RHO0 - 1) * 200) / 2, -10, 10); rhoShow(); };
+const rhoDone = msg => { $('vRho').hidden = true; saveS(); syncSliders(); renderWxCard(); draw(); toast(msg); };
+$('rhoOk').onclick = () => { const v = +$('rhoS').value; S.rho = RHO0 * (1 + v / 100); S.rhoMan = true; rhoDone(`공기밀도 ${v > 0 ? '+' : ''}${v.toFixed(1)}% 적용 — 누르는·올리는 바람 칸에 함께 반영됩니다`); };
+$('rhoScanBack').onclick = () => { S.rho = S.rhoScan; S.rhoMan = false; rhoDone('날씨 스캔 공기밀도로 되돌렸습니다'); };
+$('rhoOff').onclick = () => { S.rho = null; S.rhoMan = false; rhoDone('공기밀도 반영을 껐습니다'); };
+$('rhoCancel').onclick = () => { $('vRho').hidden = true; };
+function manual(){ S.wx = null; S.pRef = null; if (!S.rhoMan) S.rho = null; S.rhoScan = null; S.sky = null; saveS(); ['vStart', 'vDir', 'vLoc'].forEach(id => $(id).hidden = true); setStep(2); }
 $('startYes').onclick = readWx;
 $('startNo').onclick = () => { $('vStart').hidden = true; };
 $('wxBtn').onclick = () => { $('startMsg').textContent = ''; renderRgList(); $('vStart').hidden = false; };
