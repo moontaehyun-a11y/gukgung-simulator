@@ -652,6 +652,10 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
     <div class="hint" style="margin:-2px 0 6px 70px">옆바람 1 m/s당 좌우 이동</div>
     <div class="sl"><label for="kX">앞뒤</label><input id="kX" type="range" min="5" max="50" step="1"><output id="oKX"></output></div>
     <div class="hint" style="margin:-2px 0 6px 70px">맞바람·순풍 1 m/s당 위아래 이동</div>
+    <div class="sl"><label for="kTA">뒤 대각</label><input id="kTA" type="range" min="0" max="150" step="5"><output id="oKTA"></output></div>
+    <div class="hint" style="margin:-2px 0 6px 70px">뒤에서 비스듬히 미는 바람일 때 옆으로 더 밀리는 정도 (정면 뒤 45°면 이 값의 약 70%만큼 좌우 간격이 커짐)</div>
+    <div class="sl"><label for="kHA">앞 대각</label><input id="kHA" type="range" min="0" max="150" step="5"><output id="oKHA"></output></div>
+    <div class="hint" style="margin:-2px 0 6px 70px">앞에서 비스듬히 오는 바람일 때 옆으로 더 밀리는 정도. 0%면 대각선도 옆바람 성분만큼만 밀림</div>
     <div class="sl"><label for="kR">공기 밀도</label><input id="kR" type="range" min="0" max="30" step="1"><output id="oKR"></output></div>
     <div class="hint" style="margin:-2px 0 6px 70px" id="rhoHint">공기가 표준보다 1% 무거울 때 위로 이동 (춥고 기압이 높을수록 무거움)</div>
     </div>
@@ -789,7 +793,10 @@ const pwShift = () => { const a = pAutoN(); return pwF(a + (S.pw || 0)) - pwF(a)
 const center0 = () => ({ z: P.baseZ || 0, y: P.baseY + pShift() + dShift() + pwShift() });      // 바람 안내선 0 = 무풍 기준 표 (사람마다 좌우로 쏠린 기준표 반영)
 // 화살 길 바람: 지형 반영이 켜져 있으면 지형지물을 거친 예상 바람, 아니면 열린 곳 바람 그대로
 const effW = () => (window.terrainWind && P.useTerrain !== false && window.terrainWind(S.w)) || S.w;
-const aim = () => { const c = center0(), w = effW(); return { z: c.z - P.kw * w.z, y: c.y - P.kx * w.x }; };   // 바람이 불어오는 쪽으로
+// 대각선 바람: 뒤에서(앞에서) 비스듬히 오는 바람은 화살을 옆으로 더 민다 → 앞뒤 성분 비율만큼 좌우 간격을 키운다 (개인 기준에서 조절, 기본 40%)
+const tailAmp = () => P.tailAmp ?? 0.4, headAmp = () => P.headAmp ?? 0.4;
+const tailM = (w, ta = tailAmp(), ha = headAmp()) => { const sp = Math.hypot(w.x, w.z); return sp < 0.05 ? 1 : 1 + ta * Math.max(0, w.x) / sp + ha * Math.max(0, -w.x) / sp; };
+const aim = () => { const c = center0(), w = effW(); return { z: c.z - P.kw * tailM(w) * w.z, y: c.y - P.kx * w.x }; };   // 바람이 불어오는 쪽으로
 const pClass = p => { const e = excess(p); return e <= -5 ? '강한 저기압' : e < 0 ? '저기압' : e === 0 ? '평기압' : e < 5 ? '고기압' : '강한 고기압'; };
 const cm = m => Math.round(m * 100);
 function aimWords(a){
@@ -867,7 +874,7 @@ function draw(){
     const N = clamp(Math.ceil(Math.max(Math.abs(S.w.x), Math.abs(S.w.z))) + 2, 6, 17), stepL = N > 10 ? 2 : 1;
     const sk = skyState(), dark = !sk.day || sk.t === 'storm' || sk.t === 'rain';
     const line = dark ? 'rgba(255,214,206,.9)' : 'rgba(194,54,43,.55)', halo = dark ? 'rgba(20,20,30,.55)' : 'rgba(255,255,255,.6)';
-    const ring = n => { g.beginPath(); g.ellipse(cx, cy, n * kz, n * kx, 0, 0, Math.PI * 2); };
+    const ring = n => { g.beginPath(); for (let d = 0; d <= 360; d += 4) { const q = d * Math.PI / 180, ww = { x: n * Math.cos(q), z: n * Math.sin(q) }, px = cx - kz * tailM(ww) * ww.z, py = cy + kx * ww.x; d ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); };   // 대각선 바람에 더 밀리는 만큼 모서리가 넓어진 모양 (뒷바람 쪽 = 아래가 넓다)
     const axes = () => { g.beginPath(); g.moveTo(cx - (N + 0.5) * kz, cy); g.lineTo(cx + (N + 0.5) * kz, cy); g.moveTo(cx, cy - (N + 0.5) * kx); g.lineTo(cx, cy + (N + 0.5) * kx); };
     // 색 반전(difference)으로 그려서, 아래가 검은 과녁판·밤하늘이면 밝게, 흰 판·밝은 하늘이면 어둡게 보인다
     g.save(); g.globalCompositeOperation = 'difference'; g.strokeStyle = 'rgba(255,255,255,.85)'; g.setLineDash([4, 4]);
@@ -1223,7 +1230,7 @@ function renderCheck(){
   const okZ = Math.abs(dz) <= 0.15, okY = Math.abs(dy) <= 0.2;
   proposal = [];
   // 좌우: 벗어난 만큼 표를 더(덜) 옮겼어야 했다 → (설정한 이동 + 벗어난 거리) ÷ 옆바람 = 맞는 좌우 간격
-  if (!okZ && Math.abs(S.w.z) >= 0.5) { const k = clamp((P.kw * S.w.z + dz) / S.w.z, 0.05, 0.50); if (Math.abs(k - P.kw) >= 0.01) proposal.push({ key: 'kw', name: '좌우 간격', from: cm(P.kw), to: cm(k), v: k }); }
+  if (!okZ && Math.abs(S.w.z) >= 0.5) { const m = tailM(effW()), k = clamp((P.kw * m * S.w.z + dz) / (m * S.w.z), 0.05, 0.50); if (Math.abs(k - P.kw) >= 0.01) proposal.push({ key: 'kw', name: '좌우 간격', from: cm(P.kw), to: cm(k), v: k }); }
   // 위아래: 앞뒤 바람이 있으면 앞뒤 간격, 없으면 기압 간격, 평기압·무풍이면 상하 기준
   if (!okY) {
     if (Math.abs(S.w.x) >= 0.5) { const need = -P.kx * S.w.x - dy, k = clamp(-need / S.w.x, 0.05, 0.50); if (Math.abs(k - P.kx) >= 0.01) proposal.push({ key: 'kx', name: '앞뒤 간격', from: cm(P.kx), to: cm(k), v: k }); }
@@ -1272,7 +1279,7 @@ function hitProposal(){
   const out = [], note = [];
   if (Math.abs(mz) >= 0.15 && same(dz, mz)) {
     const side = H.filter(p => Math.abs(p.w.z) >= 0.5);
-    if (side.length >= Math.ceil(n / 2)) { const k = clamp(side.reduce((s, p) => s + (p.kw * p.w.z + p.z) / p.w.z, 0) / side.length, 0.05, 0.5); if (Math.abs(k - P.kw) >= 0.01) out.push({ key: 'kw', name: '좌우 간격', from: cm(P.kw), to: cm(k), v: k, unit: 'cm/(m/s)' }); }
+    if (side.length >= Math.ceil(n / 2)) { const k = clamp(side.reduce((s, p) => { const m = p.ta == null ? 1 : tailM(p.w, p.ta, p.ha); return s + (p.kw * m * p.w.z + p.z) / (m * p.w.z); }, 0) / side.length, 0.05, 0.5); if (Math.abs(k - P.kw) >= 0.01) out.push({ key: 'kw', name: '좌우 간격', from: cm(P.kw), to: cm(k), v: k, unit: 'cm/(m/s)' }); }
     else note.push('옆바람이 없는데 좌우로 몰렸습니다');   // 기준표 자리는 설정한 사람이 놓은 그대로 둔다 (간격만 맞춘다)
   }
   if (Math.abs(my) >= 0.2 && same(dy, my)) {
@@ -1360,7 +1367,9 @@ $('pickBtn').onclick = () => setPick(!pickOn);
 function placeAim(e){
   const r = cv.getBoundingClientRect(), q = view.inv(e.clientX - r.left, e.clientY - r.top), c = center0();
   // 표 = 기준 − 간격 × 바람  →  바람 = (기준 − 표) ÷ 간격 (기압은 그대로 두고 높이는 앞뒤 바람으로)
-  S.w = { x: +clamp((c.y - q.y) / P.kx, -WMAX, WMAX).toFixed(1), z: +clamp((c.z - q.z) / P.kw, -WMAX, WMAX).toFixed(1) };
+  const wx = clamp((c.y - q.y) / P.kx, -WMAX, WMAX); let wz = (c.z - q.z) / P.kw;
+  for (let i = 0; i < 6; i++) wz = (c.z - q.z) / (P.kw * tailM({ x: wx, z: wz }));   // 대각선이면 옆으로 더 밀리므로 그만큼 옆바람은 작게
+  S.w = { x: +wx.toFixed(1), z: +clamp(wz, -WMAX, WMAX).toFixed(1) };
   saveS(); syncSliders(); renderWxCard(); draw();
 }
 cv.addEventListener('pointerdown', e => { if (!pickOn || S.step !== 2 || !view) return; pickDrag = true; placeAim(e); }, true);
@@ -1376,7 +1385,7 @@ cv.addEventListener('pointerdown', e => {
     if (!lp || !view) return;
     const r = cv.getBoundingClientRect(), q = view.inv(x0 - r.left, y0 - r.top), a = aim();
     S.hits = S.hits || [];
-    const hp = { z: +q.z.toFixed(3), y: +q.y.toFixed(3), aim: a, w: { ...effW() }, p: S.pressure, pr: REF(), rho: S.rho, kr: P.kRho ?? 0.1, kw: P.kw, kx: P.kx, perHpa: P.perHpa, perHpaLo: perOf(-1), t: Date.now() };
+    const hp = { z: +q.z.toFixed(3), y: +q.y.toFixed(3), aim: a, w: { ...effW() }, p: S.pressure, pr: REF(), rho: S.rho, kr: P.kRho ?? 0.1, kw: P.kw, ta: tailAmp(), ha: headAmp(), kx: P.kx, perHpa: P.perHpa, perHpaLo: perOf(-1), t: Date.now() };
     S.hits.push(hp);
     const nc = nextCell(); if (nc) { S.sheet[nc[0]][nc[1]] = { z: hp.z, y: hp.y, hit: isHit(hp), t: hp.t, wd: windSnap(), ap: aimSnap() }; toast(`${nc[0] + 1}순 ${nc[1] + 1}시 ${isHit(hp) ? '관중 ○' : '불 ×'} — 옆으로 밀면 습사 기록`); }
     renderSheet();
@@ -1414,13 +1423,15 @@ function renderPers(){
   $('kPL').value = Math.round(perOf(-1) * 100); $('oKPL').textContent = `${Math.round(perOf(-1) * 100)} cm`;
   $('kZ').value = cm(P.kw); $('oKZ').textContent = `${cm(P.kw)} cm`;
   $('kX').value = cm(P.kx); $('oKX').textContent = `${cm(P.kx)} cm`;
+  $('kTA').value = Math.round(tailAmp() * 100); $('oKTA').textContent = `+${Math.round(tailAmp() * 100)}%`;
+  $('kHA').value = Math.round(headAmp() * 100); $('oKHA').textContent = `+${Math.round(headAmp() * 100)}%`;
   $('kR').value = cm(P.kRho ?? 0.10); $('oKR').textContent = `${cm(P.kRho ?? 0.10)} cm`;
   $('rhoHint').textContent = `공기가 표준보다 1% 무거울 때 위로 이동 (춥고 기압이 높을수록 무거움)${S.rho ? ` · 오늘 ${S.rho.toFixed(3)} kg/m³ (${rhoPct() >= 0 ? '+' : ''}${rhoPct().toFixed(1)}%)` : ''}`;
 }
-['kB', 'kBZ', 'kP', 'kPL', 'kZ', 'kX', 'kR'].forEach(id => $(id).addEventListener('input', () => {
+['kB', 'kBZ', 'kP', 'kPL', 'kZ', 'kX', 'kR', 'kTA', 'kHA'].forEach(id => $(id).addEventListener('input', () => {
   P.baseY = +$('kB').value;
   P.baseZ = Math.abs(+$('kBZ').value) < 0.03 ? 0 : +$('kBZ').value;   // 가운데 ±3 cm는 0에 붙인다
-  P.perHpa = Math.round(+$('kP').value) / 100; P.perHpaLo = Math.round(+$('kPL').value) / 100; P.kw = +$('kZ').value / 100; P.kx = +$('kX').value / 100; P.kRho = +$('kR').value / 100;
+  P.perHpa = Math.round(+$('kP').value) / 100; P.perHpaLo = Math.round(+$('kPL').value) / 100; P.kw = +$('kZ').value / 100; P.kx = +$('kX').value / 100; P.kRho = +$('kR').value / 100; P.tailAmp = +$('kTA').value / 100; P.headAmp = +$('kHA').value / 100;
   saveP(); renderPers(); if (S.step === 2) { syncSliders(); renderHits(); } if (S.step === 3 && S.shots.length) renderCheck(); draw();
 }));
 
@@ -1439,7 +1450,7 @@ function closePers(){ $('vPers').hidden = true; ['pAim', 'pCheck'].forEach(id =>
 $('persClose').onclick = closePers;
 
 $('persFactory').onclick = () => { P = { ...DEF }; saveP(); renderPers(); syncSliders(); draw(); toast('초기값으로 돌렸습니다'); };
-$('persFix').onclick = () => { DEF = { ...P }; store('gukgung3-def', DEF); toast(`지금 기준을 초기값으로 고정했습니다 (상하 ${cm(P.baseY)} · 좌우 ${cm(P.baseZ || 0)} · 고기압 ${Math.round(P.perHpa * 100)} · 저기압 ${Math.round(perOf(-1) * 100)} · 좌우바람 ${cm(P.kw)} · 앞뒤바람 ${cm(P.kx)} cm)`); };
+$('persFix').onclick = () => { DEF = { ...P }; store('gukgung3-def', DEF); toast(`지금 기준을 초기값으로 고정했습니다 (상하 ${cm(P.baseY)} · 좌우 ${cm(P.baseZ || 0)} · 고기압 ${Math.round(P.perHpa * 100)} · 저기압 ${Math.round(perOf(-1) * 100)} · 좌우바람 ${cm(P.kw)} · 앞뒤바람 ${cm(P.kx)} cm · 뒤 대각 ${Math.round(tailAmp() * 100)}% · 앞 대각 ${Math.round(headAmp() * 100)}%)`); };
 $('tutAgain').onclick = () => { closePers(); setTimeout(() => window.showTut && window.showTut(), 200); };
 // 지금 날씨 정보만 지우기 (기압·바람·기온·주변 기압·공기 밀도·하늘). 습사 기록·개인 기준은 그대로
 function clearWx(){ const keep = { sheet: S.sheet, hits: S.hits, date: S.date || today(), step: S.step }; S = Object.assign(TODAY0(), keep); saveS(); syncSliders(); renderWxCard(); renderHits(); draw(); }
