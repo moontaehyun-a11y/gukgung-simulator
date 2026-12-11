@@ -430,7 +430,6 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
         <li><b>⬇ 누르는 바람 · ⬆ 올리는 바람</b> 버튼의 칸 수 = 날씨 스캔(주변 대비 기압 차 + 공기밀도)이 자동으로 정한 칸 + 내가 누른 칸입니다. 스캔하면 자동 값이 바로 버튼에 들어가고, 현장 느낌대로 한 칸씩 더하거나 뺍니다. 새로 스캔하면 내 조정은 0에서 다시 시작합니다.</li>
         <li><b>☝ 직접</b>: 화면 가장자리 바람 버튼으로 맞바람·순바람·좌우 바람을 직접 맞춥니다. 현장 바람이 예보와 다를 때 씁니다.</li>
         <li><b>〰 안내선</b>: 표 둘레에 안내 고리를 보여 줍니다.</li>
-        <li><b>🎯 표 테스트</b>: 쏜 뒤 맞은 자리를 찍으면 표 간격을 고쳐 줍니다 (기본표 자리는 그대로).</li>
         <li><b>🧹 날씨 지우기</b>: 읽은 날씨를 지우고 처음 상태로 돌립니다.</li>
       </ul>
     </details></section>
@@ -512,7 +511,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <input id="sZ" type="hidden" value="0"><input id="sX" type="hidden" value="0"><output id="oZ" hidden></output><output id="oX" hidden></output>
       <div class="row hitrow" id="hitRow"></div>
       <div class="row" hidden><span class="grow hint" id="aimWords"></span></div>
-      <div class="row btnrow"><button class="btn tog" id="wxBtn" title="주변 날씨 읽기"><span class="bi">📍</span>날씨 스캔</button><button class="btn tog" id="pickBtn" title="표를 손가락으로 직접 놓기"><span class="bi">☝</span>직접</button><button class="btn tog" id="guideBtn"><span class="bi">〰</span>안내선</button><button class="btn tog" id="testBtn" title="테스트로 쏴서 표 점검하기"><span class="bi">🎯</span>표 테스트</button><button class="btn tog" id="wxClear" title="지금 날씨 정보(기압·바람·기온·하늘) 지우기"><span class="bi">🧹</span>날씨 지우기</button></div>
+      <div class="row btnrow"><button class="btn tog" id="wxBtn" title="주변 날씨 읽기"><span class="bi">📍</span>날씨 스캔</button><button class="btn tog" id="pickBtn" title="표를 손가락으로 직접 놓기"><span class="bi">☝</span>직접</button><button class="btn tog" id="guideBtn"><span class="bi">〰</span>안내선</button><button class="btn tog" id="wxClear" title="지금 날씨 정보(기압·바람·기온·하늘) 지우기"><span class="bi">🧹</span>날씨 지우기</button></div>
     </div>
 
     <!-- ③ 설정한 표로 쏘고 확인 -->
@@ -900,7 +899,7 @@ function draw(){
     label(g, '맞아야 할 자리', X(ex.z) + 16, Y(ex.y) + 18, '#1f5fbf');
     S.shots.forEach((p, i) => { g.fillStyle = '#123d8a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(X(p.z), Y(p.y), 9, 0, Math.PI * 2); g.fill(); g.stroke(); g.fillStyle = '#fff'; g.font = '800 11px sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(i + 1, X(p.z), Y(p.y) + 0.5); });
   } else if (basePick) { mark(g, X(P.baseZ || 0), Y(P.baseY), '#1f5fbf', '기준표 (바람 없을 때)'); }
-  else { drawHits(g, X, Y); mark(g, X(a.z), Y(a.y), '#c2362b', '오늘 표'); }
+  else { mark(g, X(a.z), Y(a.y), '#c2362b', '오늘 표'); }
   placeNudges();
 }
 function label(g, t, x, y, col){ g.font = '800 13px sans-serif'; g.textAlign = 'left'; g.textBaseline = 'alphabetic'; g.lineWidth = 4; g.strokeStyle = 'rgba(255,255,255,.92)'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }
@@ -1345,12 +1344,12 @@ function briefing(){
   return out.join(' ');
 }
 function renderHits(){
-  const H = S.hits || [], Hn = H.filter(p => !p.used), nu = H.length - Hn.length;
+  const H = [],   /* 표 테스트(과녁 길게 눌러 찍은 화살)는 없앰: 브리핑만 보여 준다 */ Hn = H.filter(p => !p.used), nu = H.length - Hn.length;
   $('hitRow').innerHTML = H.length
     ? `<span class="grow">🎯 화살 <b>${Hn.length}발</b>${Hn.length >= 2 ? ` · 평균 ${hitWords(hitAvg(Hn))}` : ''}${nu ? ` <span style="color:var(--ink2)">(보정 반영 ${nu}발)</span>` : ''}</span><button class="btn" id="hitUndo">↶</button><button class="btn" id="hitClr">지우기</button>`
     : `<span class="grow brief">${briefing()}</span>`;
   if (H.length) { $('hitUndo').onclick = () => { const h = S.hits.pop(); if (h) S.sheet.forEach(row => row.forEach((c, a) => { if (c && c.t === h.t) row[a] = null; })); saveS(); renderHits(); renderSheet(); draw(); }; $('hitClr').onclick = () => { S.hits = []; saveS(); renderHits(); draw(); }; }
-  const pr = hitProposal(), box = $('hitAsk');
+  const pr = null, box = $('hitAsk');   /* 표 테스트 화살로 간격 맞추기 제안도 없앰 */
   if (!pr || hitNo === pr.sig || S.step !== 2) { box.hidden = true; return; }
   box.hidden = false;
   box.innerHTML = `<div class="t">화살이 한쪽으로 몰립니다</div>
@@ -1382,25 +1381,7 @@ cv.addEventListener('pointerdown', e => { if (!pickOn || S.step !== 2 || !view) 
 cv.addEventListener('pointermove', e => { if (pickOn && pickDrag) placeAim(e); }, true);
 ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cv.addEventListener(ev, () => { pickDrag = false; }, true));
 
-// 길게 누르기 (0.45초, 손가락을 거의 움직이지 않을 때만)
-let lp = null;
-cv.addEventListener('pointerdown', e => {
-  if (S.step !== 2 || !$('vPers').hidden || pickOn) return;
-  const x0 = e.clientX, y0 = e.clientY;
-  lp = { x0, y0, timer: setTimeout(() => {
-    if (!lp || !view) return;
-    const r = cv.getBoundingClientRect(), q = view.inv(x0 - r.left, y0 - r.top), a = aim();
-    S.hits = S.hits || [];
-    const hp = { z: +q.z.toFixed(3), y: +q.y.toFixed(3), aim: a, w: { ...effW() }, p: S.pressure, pr: REF(), rho: S.rho, kr: P.kRho ?? 0.1, kw: P.kw, ta: tailAmp(), ha: headAmp(), kx: P.kx, perHpa: P.perHpa, perHpaLo: perOf(-1), t: Date.now() };
-    S.hits.push(hp);
-    const nc = nextCell(); if (nc) { S.sheet[nc[0]][nc[1]] = { z: hp.z, y: hp.y, hit: isHit(hp), t: hp.t, wd: windSnap(), ap: aimSnap() }; toast(`${nc[0] + 1}순 ${nc[1] + 1}시 ${isHit(hp) ? '관중 ○' : '불 ×'} — 옆으로 밀면 습사 기록`); }
-    renderSheet();
-    saveS(); try { navigator.vibrate && navigator.vibrate(25); } catch (er) {}
-    renderHits(); draw(); lp = null;
-  }, 450) };
-});
-['pointermove'].forEach(ev => cv.addEventListener(ev, e => { if (lp && Math.hypot(e.clientX - lp.x0, e.clientY - lp.y0) > 10) { clearTimeout(lp.timer); lp = null; } }));
-['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => cv.addEventListener(ev, () => { if (lp) { clearTimeout(lp.timer); lp = null; } }));
+// (후찰풍세 과녁 길게 눌러 테스트 화살 찍기는 없앰 — 맞은 자리는 일시천금에서 기록)
 cv.addEventListener('contextmenu', e => e.preventDefault());
 // iOS: 과녁을 길게 누를 때 확대경·복사 메뉴가 뜨지 않도록 터치 기본 동작을 막는다 (포인터 이벤트는 그대로)
 cv.addEventListener('touchstart', e => { if (e.touches.length === 1) e.preventDefault(); }, { passive: false });
@@ -2506,7 +2487,6 @@ document.querySelectorAll('#vPers input[type=range]').forEach(r => {
   });
   ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(t => r.addEventListener(t, () => { st = null; }));
 });
-$('testBtn').onclick = () => window.startTest && window.startTest();
 // ================= 활터 지형 (v4 시험) =================
 // 사대에서 과녁까지 145 m 길을 위에서 내려다본 배치도. 지형지물을 찍어 두면, 지금 바람이 그 지형을 지나며
 // 어디서 약해지고(숲·건물 뒤), 어디서 세지고 꺾이는지(골·언덕)를 간단한 규칙으로 예측해 흐름으로 보여 준다.
