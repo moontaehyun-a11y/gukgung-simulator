@@ -333,7 +333,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 #vTerAsk .sheet{pointer-events:auto;width:100%;box-shadow:0 -4px 22px rgba(0,0,0,.22)}
 .tlrow{display:flex;align-items:center;gap:6px;padding:8px 0;border-top:1px solid var(--line)}
 .tlrow .tln{flex:1;min-width:0}.tlrow .tln b{display:block;font-size:15px}.tlrow .tln small{color:var(--ink2);font-size:12px}
-.tlrow .btn{padding:6px 9px;font-size:13px}
+.tlrow .btn{padding:6px 8px;font-size:13px}.tlrow .tln small.tlc{display:block;font-size:11.5px}
 #vTer .tbar{display:flex;flex-direction:column;align-items:stretch;gap:6px;padding:calc(8px + env(safe-area-inset-top)) 8px 8px;border-bottom:1px solid var(--line)}#vTer .tbar .hrow{gap:6px}#vTer .trow2{display:flex;align-items:center;gap:6px;min-width:0;flex-wrap:wrap}#vTer .trow2 .btn.on{background:var(--red);color:#fff}#vTer .trow2 .btn[hidden]{display:none}
 #vTer .trow3{display:flex;align-items:center;gap:6px;font-size:12px;background:#fff6e0;border:1px solid #ecd9a8;border-radius:10px;padding:5px 8px}#vTer .trow3[hidden]{display:none}#vTer .trow3 .grow{flex:1;min-width:0;color:var(--ink2)}#vTer .trow3 .btn{padding:4px 9px;font-size:12px;height:auto}#vTer .trow3.sim{background:#e9f3ff;border-color:#b9d3f0}#vTer .trow2 .btn{padding:3px 10px;font-size:12px;font-weight:700;min-height:0;height:28px;border-radius:14px;background:#f5f2ec;color:var(--ink2);box-shadow:none}   /* 위 네 칸 탭보다 작게: 보조 버튼 */#vTer .tbar .ic.redtab{flex:none}@media (max-width:480px){#vTer .tbar .hrow{gap:4px}}
 #vTer .tbar b{font-size:16px}#vTer .tbar .btn{padding:7px 9px;white-space:nowrap}#vTer .tsite{min-width:0;flex:1 1 0}#vTer .tsite{font-size:12px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -699,12 +699,20 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
     <div id="tlSaveBox">
       <h2>지형을 활터 이름으로 저장</h2>
       <div class="row"><input class="field" id="tlName" placeholder="활터 이름 (예: 황학정)" style="flex:1" maxlength="30"></div>
-      <p class="hint" id="tlWhere" style="margin:6px 0 8px"></p>
+      <p class="hint" id="tlWhere" style="margin:6px 0 4px"></p>
+      <div class="row" style="margin:0 0 8px"><span class="grow hint" id="tlCoord" style="font-weight:700;color:var(--ink)"></span><button class="btn" id="tlGps" style="padding:6px 10px;font-size:13px">📍 지금 위치로</button></div>
       <div class="row"><button class="btn red grow" id="tlDo">저장</button><button class="btn grow" id="tlCancel">닫기</button></div>
+    </div>
+    <div id="tlImpBox" hidden>
+      <h2>공유받은 지형 넣기</h2>
+      <p class="hint" style="margin:0 0 6px">받은 <b>공유 링크나 코드</b>를 통째로 붙여 넣으세요.</p>
+      <textarea class="field" id="tlImpTxt" rows="3" placeholder="https://…#ter=… 또는 코드" style="resize:vertical;font-size:13px"></textarea>
+      <p class="hint" id="tlImpInfo" style="margin:6px 0 8px"></p>
+      <div class="row"><button class="btn red grow" id="tlImpDo" disabled>저장하기</button><button class="btn grow" id="tlImpCancel">닫기</button></div>
     </div>
     <h2 id="tlListH" style="margin-top:14px">저장한 지형</h2>
     <div id="tlList"></div>
-    <div class="row" id="tlListClose" style="margin-top:8px" hidden><span class="grow"></span><button class="btn" id="tlCancel2">닫기</button></div>
+    <div class="row" id="tlListClose" style="margin-top:8px" hidden><button class="btn" id="tlImpOpen">📥 공유받은 지형 넣기</button><span class="grow"></span><button class="btn" id="tlCancel2">닫기</button></div>
   </div>
 </div>
 <div class="veil" id="vExp" hidden>
@@ -2822,11 +2830,12 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   function libRender(){
     const L0 = libAll().sort((x, y) => (y.t || 0) - (x.t || 0)), cur = data();
     $('tlListH').hidden = !L0.length && $('tlSaveBox').hidden;
-    $('tlList').innerHTML = L0.length ? L0.map(e => `<div class="tlrow" data-id="${e.id}"><div class="tln"><b>${esc(e.name)}${e.name === cur.libName && sameF(e.features, cur.features) ? ' <small>· 지금 배치</small>' : ''}</b><small>${typeCount(e.features) || '지형지물 없음'} · ${dstr(e.t)} 저장${e.lat == null ? ' · 위치 없음' : ''}</small></div><button class="btn" data-act="load">불러오기</button><button class="btn" data-act="del">삭제</button></div>`).join('')
+    $('tlList').innerHTML = L0.length ? L0.map(e => `<div class="tlrow" data-id="${e.id}"><div class="tln"><b>${esc(e.name)}${e.name === cur.libName && sameF(e.features, cur.features) ? ' <small>· 지금 배치</small>' : ''}</b><small>${typeCount(e.features) || '지형지물 없음'} · ${dstr(e.t)} 저장</small><small class="tlc">${e.lat == null ? '📍 좌표 없음' : `📍 ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)}${e.bearing != null ? ` · 방향 ${Math.round(e.bearing)}°` : ''}`}</small></div><button class="btn" data-act="load">불러오기</button><button class="btn" data-act="share">공유</button><button class="btn" data-act="del">삭제</button></div>`).join('')
       : '<p class="hint">아직 저장한 지형이 없습니다.</p>';
     $('tlList').querySelectorAll('.tlrow').forEach(r => r.querySelectorAll('button').forEach(b => b.onclick = () => {
       const id = r.dataset.id, all = libAll(), e = all.find(x => x.id === id); if (!e) return;
       if (b.dataset.act === 'load') { $('vTerLib').hidden = true; applyLib(e); return; }
+      if (b.dataset.act === 'share') { shareLib(e); return; }
       if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = '한 번 더'; setTimeout(() => { if (b.isConnected) { delete b.dataset.arm; b.textContent = '삭제'; } }, 2500); return; }
       libSave(all.filter(x => x.id !== id)); toast(`'${e.name}' 지형을 지웠습니다`); libRender();
     }));
@@ -2836,12 +2845,71 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
     const nm = $('tlName').value.trim(), ex = libAll().find(x => x.name === nm);
     $('tlDo').textContent = ex ? '덮어쓰기' : '저장';
   }
+  // ---------- 지형 공유: 링크(코드) 하나에 이름·좌표·방향·지형지물·고도를 담는다. 서버 없이 링크만 주고받으면 된다 ----------
+  const SHARE_BASE = 'https://moontaehyun-a11y.github.io/gukgung-simulator/v4/';
+  const b64u = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const ub64 = t => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  const zip = async (u8, mode) => { const cs = mode === 'c' ? new CompressionStream('deflate-raw') : new DecompressionStream('deflate-raw'); return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer()); };
+  async function encLib(e){
+    const o = { v: 1, n: e.name, la: e.lat, lo: e.lon, b: e.bearing, f: e.features, el: e.elev || null }, raw = new TextEncoder().encode(JSON.stringify(o));
+    try { if (window.CompressionStream) return 'z' + b64u(await zip(raw, 'c')); } catch (er) {}
+    return 'j' + b64u(raw);
+  }
+  async function decLib(txt){
+    const m = String(txt || '').trim().match(/(?:#|[?&])ter=([A-Za-z0-9_-]+)/) || String(txt || '').trim().match(/^([zj][A-Za-z0-9_-]{8,})$/);
+    if (!m) return null;
+    const c = m[1], u = ub64(c.slice(1)), raw = c[0] === 'z' ? await zip(u, 'd') : u, o = JSON.parse(new TextDecoder().decode(raw));
+    if (!o || !Array.isArray(o.f)) return null;
+    return { name: String(o.n || '공유받은 활터').slice(0, 30), lat: typeof o.la === 'number' ? o.la : null, lon: typeof o.lo === 'number' ? o.lo : null, bearing: typeof o.b === 'number' ? o.b : null, features: o.f, elev: o.el || null };
+  }
+  async function shareLib(e){
+    let url; try { url = SHARE_BASE + '#ter=' + await encLib(e); } catch (er) { toast('공유 링크를 만들지 못했습니다'); return; }
+    const where = e.lat == null ? '' : ` (📍 ${e.lat.toFixed(5)}, ${e.lon.toFixed(5)})`, text = `'${e.name}' 활터 지형${where}\n오늘의바람 앱에서 열거나, 앱의 선찰지형 → 📂 저장한 지형 → 📥 공유받은 지형 넣기에 이 링크를 붙여 넣으세요.`;
+    try { if (navigator.share) { await navigator.share({ title: `${e.name} 활터 지형`, text, url }); return; } } catch (er) { if (er && er.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(text + '\n' + url); toast('공유 링크를 복사했습니다 — 메신저에 붙여 넣어 보내세요'); }
+    catch (er) { $('tlImpBox').hidden = false; $('tlImpTxt').value = url; $('tlImpInfo').textContent = '아래 링크를 길게 눌러 복사해 보내세요'; $('tlImpDo').disabled = true; }
+  }
+  let impE = null;
+  async function impParse(){
+    impE = null; $('tlImpDo').disabled = true; const t = $('tlImpTxt').value; if (!t.trim()) { $('tlImpInfo').textContent = ''; return; }
+    try { impE = await decLib(t); } catch (er) { impE = null; }
+    if (!impE) { $('tlImpInfo').textContent = '⚠ 지형 공유 링크(코드)가 아닙니다. 받은 내용을 빠짐없이 붙여 넣었는지 확인해 주세요.'; return; }
+    const ex = libAll().find(x => x.name === impE.name);
+    $('tlImpInfo').innerHTML = `<b>${esc(impE.name)}</b> · ${typeCount(impE.features) || '지형지물 없음'}${impE.elev ? ' · 고도 자료' : ''}<br>${impE.lat == null ? '📍 좌표 없음' : `📍 ${impE.lat.toFixed(5)}, ${impE.lon.toFixed(5)}`}${ex ? '<br>⚠ 같은 이름의 지형이 있어 <b>덮어씁니다</b>' : ''}`;
+    $('tlImpDo').textContent = ex ? '덮어써서 저장' : '저장하기'; $('tlImpDo').disabled = false;
+  }
+  function openImp(txt){
+    $('tlSaveBox').hidden = true; $('tlListClose').hidden = false; $('tlImpBox').hidden = false; $('tlImpTxt').value = txt || ''; impParse(); libRender(); $('vTerLib').hidden = false;
+    const sh = $('vTerLib').querySelector('.sheet'); if (sh) sh.scrollTop = 0;
+  }
+  $('tlImpTxt').oninput = impParse;
+  $('tlImpOpen').onclick = () => openImp('');
+  $('tlImpCancel').onclick = () => { $('tlImpBox').hidden = true; };
+  $('tlImpDo').onclick = () => {
+    if (!impE) return; const all = libAll(), ex = all.find(x => x.name === impE.name);
+    const e = { id: ex ? ex.id : 't' + Date.now().toString(36), ...impE, t: Date.now() };
+    if (ex) Object.assign(ex, e); else all.push(e);
+    libSave(all); $('tlImpBox').hidden = true; $('tlImpTxt').value = ''; libRender();
+    toast(`'${e.name}' 지형을 저장했습니다 — 불러오기를 누르면 배치됩니다`);
+  };
+  // 공유 링크로 앱을 열면 바로 넣을지 보여 준다
+  setTimeout(() => { const h = location.hash; if (/[#&]ter=/.test(h)) { openImp(h); try { history.replaceState(null, '', location.pathname + location.search); } catch (er) {} } }, 1800);
+  // 저장할 때 좌표: 날씨 스캔한 자리가 기본, 없으면 '지금 위치로'로 GPS 좌표를 넣는다
+  let tlPos = null;
+  const tlCoordShow = () => { const h0 = tlPos || here(); $('tlCoord').textContent = h0 ? `📍 ${h0.lat.toFixed(5)}, ${h0.lon.toFixed(5)}${h0.bearing != null ? ` · 방향 ${Math.round(h0.bearing)}°` : ''}` : '📍 좌표 없음'; };
+  $('tlGps').onclick = () => {
+    if (!navigator.geolocation) { toast('이 기기에서는 위치를 읽을 수 없습니다'); return; }
+    $('tlGps').textContent = '읽는 중…';
+    navigator.geolocation.getCurrentPosition(p => { const h0 = here(); tlPos = { lat: p.coords.latitude, lon: p.coords.longitude, bearing: h0 ? h0.bearing : null }; $('tlGps').textContent = '📍 지금 위치로'; tlCoordShow(); toast('지금 위치 좌표를 넣었습니다'); },
+      () => { $('tlGps').textContent = '📍 지금 위치로'; toast('위치를 읽지 못했습니다 — 위치 권한을 확인해 주세요'); }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 30000 });
+  };
   function openLib(saveMode){
-    $('tlSaveBox').hidden = !saveMode; $('tlListClose').hidden = saveMode;
+    $('tlSaveBox').hidden = !saveMode; $('tlListClose').hidden = saveMode; $('tlImpBox').hidden = true;
+    if (saveMode) { tlPos = null; tlCoordShow(); }
     if (saveMode) {
       const D = data(), h0 = here(), s0 = site();
       $('tlName').value = D.libName || (/^(기본 활터|이번 자리)$/.test(s0.name) ? '' : s0.name || '');
-      $('tlWhere').innerHTML = `${typeCount(D.features) || '지형지물 없음'}${D.elev ? ' · 고도 자료 포함' : ''}<br>${h0 ? `📍 위치도 함께 저장 — 다음에 이곳에서 날씨 스캔하면 불러올지 묻습니다.` : '📍 위치 정보가 없습니다 — 날씨 스캔을 한 번 한 뒤 저장하면, 다음부터 이곳에서 불러올지 묻습니다.'}`;
+      $('tlWhere').innerHTML = `${typeCount(D.features) || '지형지물 없음'}${D.elev ? ' · 고도 자료 포함' : ''}<br>${h0 ? `📍 아래 좌표도 함께 저장 — 다음에 이곳에서 날씨 스캔하면 불러올지 묻고, 공유할 때도 같이 보냅니다.` : '📍 좌표가 아직 없습니다 — 활터에 있다면 아래 <b>📍 지금 위치로</b>를 눌러 좌표를 함께 저장하세요.'}`;
       tlNameSync();
     }
     libRender(); $('vTerLib').hidden = false;
@@ -2855,7 +2923,7 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
   $('vTerLib').addEventListener('click', e => { if (e.target.id === 'vTerLib') $('vTerLib').hidden = true; });
   $('tlDo').onclick = () => {
     const nm = $('tlName').value.trim(); if (!nm) { toast('활터 이름을 넣어 주세요'); $('tlName').focus(); return; }
-    const D = data(), h0 = here(), all = libAll(), ex = all.find(x => x.name === nm);
+    const D = data(), h0 = tlPos || here(), all = libAll(), ex = all.find(x => x.name === nm);
     const e = { id: ex ? ex.id : 't' + Date.now().toString(36), name: nm, lat: h0 ? +h0.lat.toFixed(5) : (ex ? ex.lat : null), lon: h0 ? +h0.lon.toFixed(5) : (ex ? ex.lon : null), bearing: h0 ? h0.bearing : (ex ? ex.bearing : null), features: JSON.parse(JSON.stringify(D.features)), elev: D.elev || null, t: Date.now() };
     if (ex) Object.assign(ex, e); else all.push(e);
     libSave(all); D.libName = nm; save(D); renderInfo();
