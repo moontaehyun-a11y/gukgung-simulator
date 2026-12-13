@@ -660,6 +660,8 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
     <div class="hint" style="margin:-2px 0 6px 70px">뒤에서 비스듬히 미는 바람일 때 옆으로 더 밀리는 정도 (정면 뒤 45°면 이 값의 약 70%만큼 좌우 간격이 커짐)</div>
     <div class="sl"><label for="kHA">앞 대각</label><input id="kHA" type="range" min="0" max="150" step="5"><output id="oKHA"></output></div>
     <div class="hint" style="margin:-2px 0 6px 70px">앞에서 비스듬히 오는 바람일 때 옆으로 더 밀리는 정도. 0%면 대각선도 옆바람 성분만큼만 밀림</div>
+    <div class="sl"><label for="kPA">누르는·<br>올리는</label><input id="kPA" type="range" min="0" max="50" step="1"><output id="oKPA"></output></div>
+    <div class="hint" style="margin:-2px 0 6px 70px">누르는·올리는 바람 1칸마다 옆으로 더 밀리는 정도 (높이 뜬 화살이 위쪽의 센 바람을 맞고, 기류가 경로를 흔듦)</div>
     <div class="sl"><label for="kR">공기 밀도</label><input id="kR" type="range" min="0" max="30" step="1"><output id="oKR"></output></div>
     <div class="hint" style="margin:-2px 0 6px 70px" id="rhoHint">공기가 표준보다 1% 무거울 때 위로 이동 (춥고 기압이 높을수록 무거움)</div>
     </div>
@@ -809,7 +811,10 @@ const effW = () => (window.terrainWind && P.useTerrain !== false && window.terra
 // 대각선 바람: 뒤에서(앞에서) 비스듬히 오는 바람은 화살을 옆으로 더 민다 → 앞뒤 성분 비율만큼 좌우 간격을 키운다 (개인 기준에서 조절, 기본 40%)
 const tailAmp = () => P.tailAmp ?? 0.4, headAmp = () => P.headAmp ?? 0.4;
 const tailM = (w, ta = tailAmp(), ha = headAmp()) => { const sp = Math.hypot(w.x, w.z); return sp < 0.05 ? 1 : 1 + ta * Math.max(0, w.x) / sp + ha * Math.max(0, -w.x) / sp; };
-const aim = () => { const c = center0(), w = effW(); return { z: c.z - P.kw * tailM(w) * w.z, y: c.y - P.kx * w.x }; };   // 바람이 불어오는 쪽으로
+// 누르는·올리는 바람(칸)은 높이뿐 아니라 옆으로도 더 민다: 높이 뜬 화살이 위쪽의 센 바람을 맞고, 하강·상승 기류가 경로를 흔든다. 1칸마다 P.pressAmp (기본 12%)
+const pressAmp = () => P.pressAmp ?? 0.12, pM = n => 1 + pressAmp() * Math.abs(n || 0);
+const latM = (w, n = pTotN()) => tailM(w) * pM(n);   // 옆으로 밀리는 배율 = 대각 × 누르는/올리는
+const aim = () => { const c = center0(), w = effW(); return { z: c.z - P.kw * latM(w) * w.z, y: c.y - P.kx * w.x }; };   // 바람이 불어오는 쪽으로
 const pClass = p => { const e = excess(p); return e <= -5 ? '강한 저기압' : e < 0 ? '저기압' : e === 0 ? '평기압' : e < 5 ? '고기압' : '강한 고기압'; };
 const cm = m => Math.round(m * 100);
 function aimWords(a){
@@ -887,7 +892,7 @@ function draw(){
     const N = clamp(Math.ceil(Math.max(Math.abs(S.w.x), Math.abs(S.w.z))) + 2, 6, 17), stepL = N > 10 ? 2 : 1;
     const sk = skyState(), dark = !sk.day || sk.t === 'storm' || sk.t === 'rain';
     const line = dark ? 'rgba(255,214,206,.9)' : 'rgba(194,54,43,.55)', halo = dark ? 'rgba(20,20,30,.55)' : 'rgba(255,255,255,.6)';
-    const ring = n => { g.beginPath(); for (let d = 0; d <= 360; d += 4) { const q = d * Math.PI / 180, ww = { x: n * Math.cos(q), z: n * Math.sin(q) }, px = cx - kz * tailM(ww) * ww.z, py = cy + kx * ww.x; d ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); };   // 대각선 바람에 더 밀리는 만큼 모서리가 넓어진 모양 (뒷바람 쪽 = 아래가 넓다)
+    const ring = n => { g.beginPath(); for (let d = 0; d <= 360; d += 4) { const q = d * Math.PI / 180, ww = { x: n * Math.cos(q), z: n * Math.sin(q) }, px = cx - kz * latM(ww) * ww.z, py = cy + kx * ww.x; d ? g.lineTo(px, py) : g.moveTo(px, py); } g.closePath(); };   // 대각선 바람에 더 밀리는 만큼 모서리가 넓어진 모양 (뒷바람 쪽 = 아래가 넓다)
     const axes = () => { g.beginPath(); g.moveTo(cx - (N + 0.5) * kz, cy); g.lineTo(cx + (N + 0.5) * kz, cy); g.moveTo(cx, cy - (N + 0.5) * kx); g.lineTo(cx, cy + (N + 0.5) * kx); };
     // 색 반전(difference)으로 그려서, 아래가 검은 과녁판·밤하늘이면 밝게, 흰 판·밝은 하늘이면 어둡게 보인다
     g.save(); g.globalCompositeOperation = 'difference'; g.strokeStyle = 'rgba(255,255,255,.85)'; g.setLineDash([4, 4]);
@@ -1243,7 +1248,7 @@ function renderCheck(){
   const okZ = Math.abs(dz) <= 0.15, okY = Math.abs(dy) <= 0.2;
   proposal = [];
   // 좌우: 벗어난 만큼 표를 더(덜) 옮겼어야 했다 → (설정한 이동 + 벗어난 거리) ÷ 옆바람 = 맞는 좌우 간격
-  if (!okZ && Math.abs(S.w.z) >= 0.5) { const m = tailM(effW()), k = clamp((P.kw * m * S.w.z + dz) / (m * S.w.z), 0.05, 0.50); if (Math.abs(k - P.kw) >= 0.01) proposal.push({ key: 'kw', name: '좌우 간격', from: cm(P.kw), to: cm(k), v: k }); }
+  if (!okZ && Math.abs(S.w.z) >= 0.5) { const m = latM(effW()), k = clamp((P.kw * m * S.w.z + dz) / (m * S.w.z), 0.05, 0.50); if (Math.abs(k - P.kw) >= 0.01) proposal.push({ key: 'kw', name: '좌우 간격', from: cm(P.kw), to: cm(k), v: k }); }
   // 위아래: 앞뒤 바람이 있으면 앞뒤 간격, 없으면 기압 간격, 평기압·무풍이면 상하 기준
   if (!okY) {
     if (Math.abs(S.w.x) >= 0.5) { const need = -P.kx * S.w.x - dy, k = clamp(-need / S.w.x, 0.05, 0.50); if (Math.abs(k - P.kx) >= 0.01) proposal.push({ key: 'kx', name: '앞뒤 간격', from: cm(P.kx), to: cm(k), v: k }); }
@@ -1292,7 +1297,7 @@ function hitProposal(){
   const out = [], note = [];
   if (Math.abs(mz) >= 0.15 && same(dz, mz)) {
     const side = H.filter(p => Math.abs(p.w.z) >= 0.5);
-    if (side.length >= Math.ceil(n / 2)) { const k = clamp(side.reduce((s, p) => { const m = p.ta == null ? 1 : tailM(p.w, p.ta, p.ha); return s + (p.kw * m * p.w.z + p.z) / (m * p.w.z); }, 0) / side.length, 0.05, 0.5); if (Math.abs(k - P.kw) >= 0.01) out.push({ key: 'kw', name: '좌우 간격', from: cm(P.kw), to: cm(k), v: k, unit: 'cm/(m/s)' }); }
+    if (side.length >= Math.ceil(n / 2)) { const k = clamp(side.reduce((s, p) => { const m = (p.ta == null ? 1 : tailM(p.w, p.ta, p.ha)) * (p.pn == null ? 1 : pM(p.pn)); return s + (p.kw * m * p.w.z + p.z) / (m * p.w.z); }, 0) / side.length, 0.05, 0.5); if (Math.abs(k - P.kw) >= 0.01) out.push({ key: 'kw', name: '좌우 간격', from: cm(P.kw), to: cm(k), v: k, unit: 'cm/(m/s)' }); }
     else note.push('옆바람이 없는데 좌우로 몰렸습니다');   // 기준표 자리는 설정한 사람이 놓은 그대로 둔다 (간격만 맞춘다)
   }
   if (Math.abs(my) >= 0.2 && same(dy, my)) {
@@ -1381,7 +1386,7 @@ function placeAim(e){
   const r = cv.getBoundingClientRect(), q = view.inv(e.clientX - r.left, e.clientY - r.top), c = center0();
   // 표 = 기준 − 간격 × 바람  →  바람 = (기준 − 표) ÷ 간격 (기압은 그대로 두고 높이는 앞뒤 바람으로)
   const wx = clamp((c.y - q.y) / P.kx, -WMAX, WMAX); let wz = (c.z - q.z) / P.kw;
-  for (let i = 0; i < 6; i++) wz = (c.z - q.z) / (P.kw * tailM({ x: wx, z: wz }));   // 대각선이면 옆으로 더 밀리므로 그만큼 옆바람은 작게
+  for (let i = 0; i < 6; i++) wz = (c.z - q.z) / (P.kw * latM({ x: wx, z: wz }));   // 대각선이면 옆으로 더 밀리므로 그만큼 옆바람은 작게
   S.w = { x: +wx.toFixed(1), z: +clamp(wz, -WMAX, WMAX).toFixed(1) };
   saveS(); syncSliders(); renderWxCard(); draw();
 }
@@ -1420,13 +1425,14 @@ function renderPers(){
   $('kX').value = cm(P.kx); $('oKX').textContent = `${cm(P.kx)} cm`;
   $('kTA').value = Math.round(tailAmp() * 100); $('oKTA').textContent = `+${Math.round(tailAmp() * 100)}%`;
   $('kHA').value = Math.round(headAmp() * 100); $('oKHA').textContent = `+${Math.round(headAmp() * 100)}%`;
+  $('kPA').value = Math.round(pressAmp() * 100); $('oKPA').textContent = `+${Math.round(pressAmp() * 100)}%/칸`;
   $('kR').value = cm(P.kRho ?? 0.10); $('oKR').textContent = `${cm(P.kRho ?? 0.10)} cm`;
   $('rhoHint').textContent = `공기가 표준보다 1% 무거울 때 위로 이동 (춥고 기압이 높을수록 무거움)${S.rho ? ` · 오늘 ${S.rho.toFixed(3)} kg/m³ (${rhoPct() >= 0 ? '+' : ''}${rhoPct().toFixed(1)}%)` : ''}`;
 }
-['kB', 'kBZ', 'kP', 'kPL', 'kZ', 'kX', 'kR', 'kTA', 'kHA'].forEach(id => $(id).addEventListener('input', () => {
+['kB', 'kBZ', 'kP', 'kPL', 'kZ', 'kX', 'kR', 'kTA', 'kHA', 'kPA'].forEach(id => $(id).addEventListener('input', () => {
   P.baseY = +$('kB').value;
   P.baseZ = Math.abs(+$('kBZ').value) < 0.03 ? 0 : +$('kBZ').value;   // 가운데 ±3 cm는 0에 붙인다
-  P.perHpa = Math.round(+$('kP').value) / 100; P.perHpaLo = Math.round(+$('kPL').value) / 100; P.kw = +$('kZ').value / 100; P.kx = +$('kX').value / 100; P.kRho = +$('kR').value / 100; P.tailAmp = +$('kTA').value / 100; P.headAmp = +$('kHA').value / 100;
+  P.perHpa = Math.round(+$('kP').value) / 100; P.perHpaLo = Math.round(+$('kPL').value) / 100; P.kw = +$('kZ').value / 100; P.kx = +$('kX').value / 100; P.kRho = +$('kR').value / 100; P.tailAmp = +$('kTA').value / 100; P.headAmp = +$('kHA').value / 100; P.pressAmp = +$('kPA').value / 100;
   saveP(); renderPers(); if (S.step === 2) { syncSliders(); renderHits(); } if (S.step === 3 && S.shots.length) renderCheck(); draw();
 }));
 
@@ -1445,7 +1451,7 @@ function closePers(){ $('vPers').hidden = true; ['pAim', 'pCheck'].forEach(id =>
 $('persClose').onclick = closePers;
 
 $('persFactory').onclick = () => { P = { ...DEF }; saveP(); renderPers(); syncSliders(); draw(); toast('초기값으로 돌렸습니다'); };
-$('persFix').onclick = () => { DEF = { ...P }; store('gukgung3-def', DEF); toast(`지금 기준을 초기값으로 고정했습니다 (상하 ${cm(P.baseY)} · 좌우 ${cm(P.baseZ || 0)} · 고기압 ${Math.round(P.perHpa * 100)} · 저기압 ${Math.round(perOf(-1) * 100)} · 좌우바람 ${cm(P.kw)} · 앞뒤바람 ${cm(P.kx)} cm · 뒤 대각 ${Math.round(tailAmp() * 100)}% · 앞 대각 ${Math.round(headAmp() * 100)}%)`); };
+$('persFix').onclick = () => { DEF = { ...P }; store('gukgung3-def', DEF); toast(`지금 기준을 초기값으로 고정했습니다 (상하 ${cm(P.baseY)} · 좌우 ${cm(P.baseZ || 0)} · 고기압 ${Math.round(P.perHpa * 100)} · 저기압 ${Math.round(perOf(-1) * 100)} · 좌우바람 ${cm(P.kw)} · 앞뒤바람 ${cm(P.kx)} cm · 뒤 대각 ${Math.round(tailAmp() * 100)}% · 앞 대각 ${Math.round(headAmp() * 100)}% · 누르는·올리는 ${Math.round(pressAmp() * 100)}%/칸)`); };
 $('tutAgain').onclick = () => { closePers(); setTimeout(() => window.showTut && window.showTut(), 200); };
 // 지금 날씨 정보만 지우기 (기압·바람·기온·주변 기압·공기 밀도·하늘). 습사 기록·개인 기준은 그대로
 function clearWx(){ const keep = { sheet: S.sheet, hits: S.hits, date: S.date || today(), step: S.step }; S = Object.assign(TODAY0(), keep); saveS(); syncSliders(); renderWxCard(); renderHits(); draw(); }
@@ -1983,7 +1989,7 @@ function update3d(){
   const dyn = T.dyn; while (dyn.children.length) { const o = dyn.children.pop(); o.traverse && o.traverse(k => { if (k.geometry) k.geometry.dispose(); }); }
   const a = aim(), b0 = { z: P.baseZ || 0, y: P.baseY }, drift = { z: b0.z - a.z, y: b0.y - a.y }, apex = 11;
   // 실제로 바람이 미는 양: 옆으로 밀림(대각선이면 더) + 앞뒤 바람 + 누르는/올리는 바람. 화살은 바람이 없을 때 갈 쪽으로 나가 날아가는 내내 밀려 휘어 들어온다
-  const ew = effW(), push = { z: 1.2 * tailM(ew) * ew.z, y: 0.5 * ew.x - 3 * (center0().y - P.baseY) };   /* 145 m·약 3.7초 비행이면 옆바람 1 m/s에 1 m 남짓 밀린다 (대략값) */
+  const ew = effW(), push = { z: 1.2 * latM(ew) * ew.z, y: 0.5 * ew.x - 3 * (center0().y - P.baseY) };   /* 145 m·약 3.7초 비행이면 옆바람 1 m/s에 1 m 남짓 밀린다 (대략값) */
   // 오늘 표로 쏜 화살(빨강): 홍심으로
   const pMine = path3({ z: 0, y: CY }, apex, { z: -push.z, y: -push.y });
   T.pathMesh = tube3(pMine, 0xc2362b, 0.09, 1); dyn.add(T.pathMesh);
