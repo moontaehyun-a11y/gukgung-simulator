@@ -117,6 +117,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 .viewbar button.on{background:var(--ink);color:var(--paper)}
 .viewbar .x{font-weight:800}
 .viewbar .wxb{margin-left:auto;font-weight:700}
+.flgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.flgrid button{min-height:64px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:26px;font-weight:800;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;color:var(--ink)}.flgrid button small{font-size:11px;font-weight:700;color:var(--ink2)}.flgrid button.on{background:var(--red);border-color:var(--red);color:#fff}.flgrid button.on small{color:#fff}.flgrid .flc{font-size:15px}
 .viewbar #fly3d{margin-left:auto;font-weight:700}
 #wx3d,.viewbar [data-v=top]{display:none!important}   /* 3D 위쪽 칸이 좁아 글씨가 잘리지 않게: 날씨·위에서 버튼은 뺌 */
 .viewbar button{flex:none}
@@ -511,7 +512,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <input id="sZ" type="hidden" value="0"><input id="sX" type="hidden" value="0"><output id="oZ" hidden></output><output id="oX" hidden></output>
       <div class="row hitrow" id="hitRow"></div>
       <div class="row" hidden><span class="grow hint" id="aimWords"></span></div>
-      <div class="row btnrow"><button class="btn tog" id="wxBtn" title="주변 날씨 읽기"><span class="bi">📍</span>날씨 스캔</button><button class="btn tog" id="pickBtn" title="표를 손가락으로 직접 놓기"><span class="bi">☝</span>직접</button><button class="btn tog" id="guideBtn"><span class="bi">〰</span>안내선</button><button class="btn tog" id="wxClear" title="지금 날씨 정보(기압·바람·기온·하늘) 지우기"><span class="bi">🧹</span>날씨 지우기</button></div>
+      <div class="row btnrow"><button class="btn tog" id="wxBtn" title="주변 날씨 읽기"><span class="bi">📍</span>날씨 스캔</button><button class="btn tog" id="flagBtn" title="현장 깃발(풍기) 방향 넣기"><span class="bi">🚩</span>깃발</button><button class="btn tog" id="pickBtn" title="표를 손가락으로 직접 놓기"><span class="bi">☝</span>직접</button><button class="btn tog" id="guideBtn"><span class="bi">〰</span>안내선</button><button class="btn tog" id="wxClear" title="지금 날씨 정보(기압·바람·기온·하늘) 지우기"><span class="bi">🧹</span>날씨 지우기</button></div>
     </div>
 
     <!-- ③ 설정한 표로 쏘고 확인 -->
@@ -573,6 +574,19 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
     <p class="hint" id="rhoNote" style="margin:4px 0 10px"></p>
     <div class="row"><button class="btn red grow" id="rhoOk" type="button">적용</button><button class="btn grow" id="rhoScanBack" type="button">스캔 값</button><button class="btn grow" id="rhoOff" type="button">반영 끄기</button></div>
     <button class="btn" id="rhoCancel" type="button" style="width:100%;margin-top:8px">닫기</button>
+  </div>
+</div>
+<div class="veil" id="vFlag" hidden>
+  <div class="sheet" style="max-width:340px">
+    <h2>🚩 깃발이 날리는 쪽</h2>
+    <p class="hint" style="margin:2px 0 10px">사대에서 과녁을 보고 섰을 때 <b>풍기(깃발)가 날리는 쪽</b>을 누르세요. 위 = 과녁 쪽. 풍향은 이 방향으로, 세기는 지금 값 그대로 씁니다.</p>
+    <div class="flgrid" id="flGrid">
+      <button data-p="315">↖</button><button data-p="0">↑<small>과녁 쪽</small></button><button data-p="45">↗</button>
+      <button data-p="270">←</button><button data-p="none" class="flc">모름<small>해제</small></button><button data-p="90">→</button>
+      <button data-p="225">↙</button><button data-p="180">↓<small>사대 쪽</small></button><button data-p="135">↘</button>
+    </div>
+    <p class="hint" id="flInfo" style="margin:10px 0 8px"></p>
+    <div class="row"><span class="grow"></span><button class="btn" id="flClose">닫기</button></div>
   </div>
 </div>
 <div class="veil" id="vAsk" hidden>
@@ -947,7 +961,7 @@ function shortWind(w){
 }
 function renderWxCard(){
   if (T3 && !$('v3d').hidden) update3d();
-  const L = S.wx, src = L ? `${(L.time || '').slice(11, 16)} ${L.range ? L.range + ' · ' : ''}${DIR16n(L.dir)}풍 ${fmt(L.v)} m/s${L.gust != null ? ` (돌풍 ${fmt(L.gust)})` : ''}` : '날씨 직접 맞추기';
+  const L = S.wx, unsure = !!L && ((L.ens && L.ens.spread > 45) || L.v < 1.5), src = L ? `${(L.time || '').slice(11, 16)} ${L.range ? L.range + ' · ' : ''}${S.flag != null ? '🚩 깃발 방향' : `${DIR16n(L.dir)}풍`} ${fmt(L.v)} m/s${L.gust != null ? ` (돌풍 ${fmt(L.gust)})` : ''}${S.flag == null && L.bend ? ` · 꺾임 ${L.bend > 0 ? '+' : ''}${L.bend}°` : ''}${S.flag == null && unsure ? ' · ⚠ 풍향 불확실, 🚩 깃발로 확인' : ''}` : (S.flag != null ? '🚩 깃발 방향' : '날씨 직접 맞추기');
   const pe = excess(S.pressure), pb = pe > 0 ? ['고', 'hi'] : pe < 0 ? ['저', 'lo'] : ['평', 'mid'];
   $('wxCard').innerHTML = `<div class="pst"><span class="ppill ${pb[1]}">${pb[0]}기압</span>${S.rho ? (() => { const r = rhoPct(), k = r >= 1 ? 'hi' : r <= -1 ? 'lo' : 'mid'; return `<button type="button" class="pair ${k}" id="rhoPill">공기밀도 ${k === 'hi' ? '높음' : k === 'lo' ? '낮음' : '보통'} ${r >= 0 ? '+' : ''}${r.toFixed(1)}%${S.rhoMan ? ' ✋' : ''} ✎</button>`; })() : `<span class="phpa">${S.pressure} hPa</span><button type="button" class="pair mid" id="rhoPill">공기밀도 넣기 ✎</button>`}</div>${windSVG(S.w)}<div class="t" style="flex:1"><b>${shortWind(S.w)}</b><small>${src}</small></div>`;
   const bf = document.querySelector('#hitRow .brief'); if (bf) bf.innerHTML = briefing();   // 아래 브리핑도 함께
@@ -1455,6 +1469,31 @@ $('persFix').onclick = () => { DEF = { ...P }; store('gukgung3-def', DEF); toast
 $('tutAgain').onclick = () => { closePers(); setTimeout(() => window.showTut && window.showTut(), 200); };
 // 지금 날씨 정보만 지우기 (기압·바람·기온·주변 기압·공기 밀도·하늘). 습사 기록·개인 기준은 그대로
 function clearWx(){ const keep = { sheet: S.sheet, hits: S.hits, date: S.date || today(), step: S.step }; S = Object.assign(TODAY0(), keep); saveS(); syncSliders(); renderWxCard(); renderHits(); draw(); }
+// ---------- 🚩 깃발: 풍향은 현장 깃발로, 세기는 지금 값(스캔) 그대로. 스캔과 비교해 이 활터의 바람 꺾임을 배운다 ----------
+function flagRender(){
+  document.querySelectorAll('#flGrid button').forEach(b => { const p = b.dataset.p; b.classList.toggle('on', p === 'none' ? S.flag == null : S.flag != null && (S.flag + 180) % 360 === +p); });
+  const L = S.wx, bd = learnedBend(S.siteKey || siteKeyOf(null)), E = L && L.ens;
+  $('flInfo').innerHTML = [L ? `스캔 풍향 <b>${DIR16n(L.dirScan ?? L.dir)}풍 ${fmt(L.v)} m/s</b>${E ? ` · 모델 ${E.n}개 ${E.spread > 45 ? `<b style="color:var(--red)">서로 많이 다름 (±${E.spread}°)</b>` : `비슷함 (±${E.spread}°)`}` : ''}` : '스캔 전: 세기는 바람 버튼으로 맞추세요',
+    bd ? (bd.loose ? `이 활터 꺾임: 아직 배우는 중 (${bd.n}번)` : `이 활터 꺾임: 스캔보다 <b>${bd.deg >= 0 ? '시계 방향' : '반시계 방향'} ${Math.abs(bd.deg)}°</b> (${bd.n}번 기록, 다음 스캔부터 자동 보정)`) : '깃발을 넣을 때마다 이 활터의 바람 꺾임을 배웁니다 (2번부터 보정)'].join('<br>');
+}
+$('flagBtn').onclick = () => { flagRender(); $('vFlag').hidden = false; };
+$('flClose').onclick = () => { $('vFlag').hidden = true; };
+$('flGrid').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const p = b.dataset.p;
+  if (p === 'none') { S.flag = null; S.flagT = null; if (S.wx) { const ph = (S.wx.dir - (S.site && S.site.bearing || 0)) * Math.PI / 180, sp = Math.hypot(S.w.x, S.w.z); S.w = { x: +clamp(-sp * Math.cos(ph), -WMAX, WMAX).toFixed(1), z: +clamp(-sp * Math.sin(ph), -WMAX, WMAX).toFixed(1) }; } saveS(); syncSliders(); renderWxCard(); draw(); flagRender(); toast('깃발 방향을 풀었습니다 — 스캔 풍향으로 돌아갑니다'); return; }
+  const phi = (+p + 180) % 360; let sp = Math.hypot(S.w.x, S.w.z); if (sp < 0.3) sp = S.wx && S.wx.v >= 0.3 ? S.wx.v : 1.5;
+  const a = phi * Math.PI / 180; S.w = { x: +clamp(-sp * Math.cos(a), -WMAX, WMAX).toFixed(1), z: +clamp(-sp * Math.sin(a), -WMAX, WMAX).toFixed(1) };
+  S.flag = phi; S.flagT = Date.now();
+  // 배우기: 3시간 안에 이 자리에서 스캔했고, 스캔 바람이 1 m/s 넘을 때만 (약한 바람은 방향이 원래 들쭉날쭉)
+  let note = '';
+  if (S.wx && S.wxAt && Date.now() - S.wxAt < 3 * 3600e3 && (S.wx.vModel ?? S.wx.v) >= 1 && S.site && S.site.bearing != null && S.wx.dirScan != null) {
+    const key = S.siteKey || siteKeyOf(null), all = bendAll(), L = all[key] || [], d = Math.round(wrap180(S.site.bearing + phi - S.wx.dirScan));
+    const lastT = L.length ? L[L.length - 1].t : 0; if (Date.now() - lastT < 10 * 60e3) L.pop();   // 10분 안에 다시 고치면 앞의 것을 바꾼다
+    L.push({ d, t: Date.now() }); all[key] = L.slice(-12); try { localStorage.setItem(BENDK, JSON.stringify(all)); } catch (er) {}
+    const bd = learnedBend(key); note = ` · 스캔과 ${Math.abs(d)}° 차이${bd && !bd.loose ? ` (이 활터 꺾임 ${bd.deg > 0 ? '+' : ''}${bd.deg}°, ${bd.n}번)` : ''}`;
+  }
+  saveS(); syncSliders(); renderWxCard(); draw(); flagRender(); toast(`🚩 깃발 방향으로 바람을 넣었습니다 (${fmt(sp)} m/s)${note}`);
+});
 $('wxClear').onclick = () => { if (!S.wx && !S.w.x && !S.w.z && S.pressure === 1013 && !S.pw) { toast('지울 날씨 정보가 없습니다'); return; } clearWx(); toast('날씨 정보를 지웠습니다 — 기압 1013 hPa · 바람 없음'); };
 $('resetToday').onclick = () => { const keep = { sheet: S.sheet, hits: S.hits, date: S.date || today() }; S = Object.assign(TODAY0(), keep); saveS(); /* 기압·바람만 지우고 습사 기록은 그대로 */ closePers(); setStep(2); renderHits(); renderSheet(); toast('오늘 값만 지웠습니다 (개인 기준은 그대로)'); };
 
@@ -1487,6 +1526,8 @@ async function fetchWx(pos, model = P.wxModel || 'best_match'){
     const wx = { time: c.time, p: c.pressure_msl, t: c.temperature_2m, v: c.wind_speed_10m, dir: c.wind_direction_10m, gust: c.wind_gusts_10m, rh: c.relative_humidity_2m, ps: c.surface_pressure, code: c.weather_code, cloud: c.cloud_cover, rain: c.precipitation, day: c.is_day };
     wx.rho = airDensity(wx.ps ?? wx.p, wx.t, wx.rh);
     wx.model = model;
+    // 여러 모델의 풍향을 함께 받아 벡터로 평균: 모델 하나의 엉뚱한 풍향을 줄이고, 모델끼리 얼마나 맞는지로 풍향 믿을 만함을 본다
+    try { const E = await windEnsemble(pos, ac.signal); if (E && E.n >= 3) { wx.ens = E; wx.dirModel = wx.dir; wx.vModel = wx.v; wx.dir = E.dir; wx.v = Math.round((E.v * E.n + wx.v) / (E.n + 1) * 10) / 10; } } catch (e) {}
     try { wx.pRef = await ringPressure(pos, ac.signal, model); } catch (e) { try { wx.pRef = model !== 'best_match' ? await ringPressure(pos, ac.signal, 'best_match') : null; } catch (e2) { wx.pRef = null; } }
     return wx;
   } finally { clearTimeout(t); }
@@ -1498,6 +1539,26 @@ function airDensity(pHpa, tC, rh){
   return (pd * 100) / (287.058 * T) + (pv * 100) / (461.495 * T);
 }
 // 주변 기압: 지금 자리에서 1000 km 떨어진 16방향 지점의 해면기압 평균 (고기압·저기압 같은 큰 기압계 규모로 비교)
+const ENS_MODELS = ['jma_seamless', 'ecmwf_ifs', 'icon_seamless', 'gfs_seamless', 'ukmo_seamless', 'gem_seamless', 'cma_grapes_global'];
+async function windEnsemble(pos, signal){
+  const j = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${pos.lat.toFixed(4)}&longitude=${pos.lon.toFixed(4)}&current=wind_speed_10m,wind_direction_10m&wind_speed_unit=ms&timezone=auto&models=${ENS_MODELS.join(',')}`, { signal, cache: 'no-store' })).json();
+  const c = j && j.current; if (!c) return null;
+  const L = []; Object.keys(c).forEach(k => { const m = k.match(/^wind_direction_10m_(.+)$/); if (!m) return; const d = c[k], v = c['wind_speed_10m_' + m[1]]; if (d != null && v != null) L.push({ m: m[1], d, v }); });
+  if (L.length < 2) return null;
+  let sx = 0, sy = 0, ux = 0, uy = 0; L.forEach(o => { const a = o.d * Math.PI / 180; sx += o.v * Math.sin(a); sy += o.v * Math.cos(a); ux += Math.sin(a); uy += Math.cos(a); });
+  const R = Math.hypot(ux, uy) / L.length, spread = Math.round(Math.sqrt(-2 * Math.log(Math.max(R, 1e-3))) * 180 / Math.PI);
+  return { n: L.length, dir: Math.round(((Math.atan2(sx, sy) * 180 / Math.PI) + 360) % 360), v: L.reduce((a, o) => a + o.v, 0) / L.length, spread, list: L };
+}
+// 활터마다 '바람 꺾임': 현장 깃발 방향 − 스캔 풍향을 쌓아 두고, 다음 스캔 풍향을 그만큼 돌린다 (산·숲·건물에 꺾이는 바람은 활터마다 늘 비슷하다)
+const BENDK = 'gukgung4-bend', bendAll = () => { try { return JSON.parse(localStorage.getItem(BENDK) || '{}'); } catch (e) { return {}; } };
+const wrap180 = d => ((d % 360) + 540) % 360 - 180;
+const siteKeyOf = rg => rg && rg.id ? String(rg.id) : (window.__pos ? `p${window.__pos.lat.toFixed(3)},${window.__pos.lon.toFixed(3)}` : 'here');
+function learnedBend(key){
+  const L = (bendAll()[key] || []).slice(-8); if (L.length < 2) return L.length ? { n: 1, deg: 0, loose: true } : null;
+  let x = 0, y = 0; L.forEach(o => { const a = o.d * Math.PI / 180; x += Math.cos(a); y += Math.sin(a); });
+  const R = Math.hypot(x, y) / L.length; if (R < 0.6) return { n: L.length, deg: 0, R, loose: true };   // 들쭉날쭉하면 아직 돌리지 않는다
+  return { n: L.length, deg: Math.round(Math.atan2(y, x) * 180 / Math.PI), R };
+}
 async function ringPressure(pos, signal, model = 'best_match'){
   const R = 1000, N = 16, lat = [], lon = [];
   for (let k = 0; k < N; k++) { const b = k * 2 * Math.PI / N; lat.push((pos.lat + R / 111.2 * Math.cos(b)).toFixed(3)); lon.push((pos.lon + R / (111.2 * Math.cos(pos.lat * Math.PI / 180)) * Math.sin(b)).toFixed(3)); }
@@ -1507,10 +1568,13 @@ async function ringPressure(pos, signal, model = 'best_match'){
   return Math.round(v.reduce((a, b) => a + b, 0) / v.length * 10) / 10;
 }
 function applyWx(wx, rg){
-  const phi = (wx.dir - rg.bearing) * Math.PI / 180;   // 풍향(불어오는 쪽) − 과녁 방향
+  const key = siteKeyOf(rg), bd = learnedBend(key); if (wx.dirScan == null) wx.dirScan = wx.dir;
+  wx.dir = bd && !bd.loose ? (wx.dirScan + bd.deg + 360) % 360 : wx.dirScan; wx.bend = bd && !bd.loose ? bd.deg : 0; wx.bendN = bd ? bd.n : 0;
+  const keepFlag = S.flag != null && S.flagT && Date.now() - S.flagT < 3600e3 && S.siteKey === key;   // 한 시간 안에 같은 활터에서 넣은 깃발 방향은 그대로 쓴다
+  const phi = ((keepFlag ? rg.bearing + S.flag : wx.dir) - rg.bearing) * Math.PI / 180;   // 풍향(불어오는 쪽) − 과녁 방향
   S.pressure = clamp(Math.round(wx.p), 960, 1050); S.tempC = Math.round(wx.t ?? 15); S.pRef = wx.pRef ?? null; S.rho = wx.rho ?? null; S.rhoScan = wx.rho ?? null; S.rhoMan = false; S.pw = 0;   // 새 스캔: 자동 값에서 다시 시작 S.sky = wx.code != null ? { code: wx.code, cloud: wx.cloud ?? null, rain: wx.rain ?? 0, day: wx.day ?? 1 } : null;
   S.w = { x: +clamp(-wx.v * Math.cos(phi), -WMAX, WMAX).toFixed(1), z: +clamp(-wx.v * Math.sin(phi), -WMAX, WMAX).toFixed(1) };
-  S.wx = { ...wx, range: rg.name }; S.range = rg.id; S.site = { lat: rg.lat ?? (window.__pos && window.__pos.lat), lon: rg.lon ?? (window.__pos && window.__pos.lon), bearing: rg.bearing, name: rg.name }; saveS();
+  S.wx = { ...wx, range: rg.name }; S.wxAt = Date.now(); S.siteKey = key; if (!keepFlag) { S.flag = null; S.flagT = null; } S.range = rg.id; S.site = { lat: rg.lat ?? (window.__pos && window.__pos.lat), lon: rg.lon ?? (window.__pos && window.__pos.lon), bearing: rg.bearing, name: rg.name }; saveS();
   const all = ranges(), it = all.find(g => g.id === rg.id); if (it) { it.used = Date.now(); saveRanges(all); }
   ['vStart', 'vDir', 'vLoc'].forEach(id => $(id).hidden = true);
   setStep(2);
@@ -2449,9 +2513,9 @@ $('askNo').onclick = () => { $('vAsk').hidden = true; toast('날씨 값 그대�
 $('askYes').onclick = () => {
   $('vAsk').hidden = true; const e = excess(S.pressure);
   if (e) window.spotWind('고·저기압 난류 가능성 큼',
-    '높이마다 풍향이 다른 <b>바람 전단</b>과, 순간 풍향이 바뀌는 <b>난류</b>가 생겼을 가능성이 큽니다.<br>상하좌우 바람 버튼으로 현장 바람에 맞추세요.');
+    '높이마다 풍향이 다른 <b>바람 전단</b>과, 순간 풍향이 바뀌는 <b>난류</b>가 생겼을 가능성이 큽니다.<br>🚩 깃발 버튼으로 현장 깃발 방향을 넣으세요. 넣을수록 이 활터의 바람 꺾임을 배워 다음 스캔이 정확해집니다.');
   else window.spotWind('평기압: 지형 바람일 수 있음',
-    '예보는 넓은 지역 평균이라 산·골짜기·건물에 따라 활터 바람이 달라집니다.<br>상하좌우 바람 버튼으로 현장 바람에 맞추세요.');
+    '예보는 넓은 지역 평균이라 산·골짜기·건물에 따라 활터 바람이 달라집니다.<br>🚩 깃발 버튼으로 현장 깃발 방향을 넣으세요. 넣을수록 이 활터의 바람 꺾임을 배워 다음 스캔이 정확해집니다.');
 };
 // 터치 오류 막기 (아이폰 사파리는 확대 금지 설정을 무시하므로 직접 막는다)
 ['gesturestart', 'gesturechange', 'gestureend'].forEach(t => document.addEventListener(t, e => e.preventDefault(), { passive: false }));
