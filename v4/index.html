@@ -58,6 +58,7 @@ main{position:absolute;inset:var(--hh) 0 0 0;overflow:hidden}
 .phpa{font-size:10.5px;color:var(--ink2);white-space:nowrap}
 .pbadge{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:16px;font-weight:900;color:#fff;line-height:1}
 .pbadge.hi{background:#d9791a}.pbadge.lo{background:#3f6fb0}.pbadge.mid{background:#9aa48a}
+.wxcard .skyi{display:flex;flex-direction:column;align-items:center;flex:none;line-height:1.05;text-align:center}.wxcard .skyi span{font-size:10.5px;font-weight:800;margin-top:1px;white-space:nowrap}.wxcard .skyi small{font-size:9px;font-weight:700;color:var(--ink2)}
 .wxcard .tmp{font-size:11px;font-weight:700;color:#b5532a;line-height:1.1;white-space:nowrap}
 .panel{position:absolute;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));padding:8px 10px;max-width:620px;margin:0 auto}
 .sl{display:grid;grid-template-columns:62px 1fr 92px;gap:8px;align-items:center;margin:2px 0}
@@ -966,7 +967,7 @@ function renderWxCard(){
   if (T3 && !$('v3d').hidden) update3d();
   const L = S.wx, unsure = !!L && ((L.ens && L.ens.spread > 45) || L.v < 1.5), src = L ? `${(L.time || '').slice(11, 16)} ${L.range ? L.range + ' · ' : ''}${S.flag != null ? '🚩 깃발 방향' : `${DIR16n(L.dir)}풍`} ${fmt(L.v)} m/s${L.gust != null ? ` (돌풍 ${fmt(L.gust)})` : ''}${S.flag == null && L.bend ? ` · 꺾임 ${L.bend > 0 ? '+' : ''}${L.bend}°` : ''}${S.flag == null && unsure ? ' · ⚠ 풍향 불확실, 🚩 깃발로 확인' : ''}` : (S.flag != null ? '🚩 깃발 방향' : '날씨 직접 맞추기');
   const pe = excess(S.pressure), pb = pe > 0 ? ['고', 'hi'] : pe < 0 ? ['저', 'lo'] : ['평', 'mid'];
-  $('wxCard').innerHTML = `<div class="pst"><span class="ppill ${pb[1]}">${pb[0]}기압</span>${S.rho ? (() => { const r = rhoPct(), k = r >= 1 ? 'hi' : r <= -1 ? 'lo' : 'mid'; return `<button type="button" class="pair ${k}" id="rhoPill">공기밀도 ${k === 'hi' ? '높음' : k === 'lo' ? '낮음' : '보통'} ${r >= 0 ? '+' : ''}${r.toFixed(1)}%${S.rhoMan ? ' ✋' : ''} ✎</button>`; })() : `<span class="phpa">${S.pressure} hPa</span><button type="button" class="pair mid" id="rhoPill">공기밀도 넣기 ✎</button>`}</div>${windSVG(S.w)}<div class="t" style="flex:1"><b>${shortWind(S.w)}</b><small>${src}</small></div>`;
+  $('wxCard').innerHTML = `<div class="pst"><span class="ppill ${pb[1]}">${pb[0]}기압</span>${S.rho ? (() => { const r = rhoPct(), k = r >= 1 ? 'hi' : r <= -1 ? 'lo' : 'mid'; return `<button type="button" class="pair ${k}" id="rhoPill">공기밀도 ${k === 'hi' ? '높음' : k === 'lo' ? '낮음' : '보통'} ${r >= 0 ? '+' : ''}${r.toFixed(1)}%${S.rhoMan ? ' ✋' : ''} ✎</button>`; })() : `<span class="phpa">${S.pressure} hPa</span><button type="button" class="pair mid" id="rhoPill">공기밀도 넣기 ✎</button>`}</div>${S.sky ? skySVG(skyState()) : ''}${windSVG(S.w)}<div class="t" style="flex:1"><b>${shortWind(S.w)}</b><small>${src}</small></div>`;
   const bf = document.querySelector('#hitRow .brief'); if (bf) bf.innerHTML = briefing();   // 아래 브리핑도 함께
 }
 
@@ -1018,6 +1019,25 @@ function skyState(){
 const SKY_WORD = { none: '', clear: '맑음', partly: '구름 조금', cloudy: '흐림', fog: '안개', rain: '비', snow: '눈', storm: '뇌우' };
 const SKY_ICON = { none: '', clear: '☀️', partly: '⛅', cloudy: '☁️', fog: '🌫️', rain: '🌧️', snow: '🌨️', storm: '⛈️' };
 const skyIcon = st => st.t === 'clear' && !st.day ? '🌙' : SKY_ICON[st.t];
+// 날씨 그림 (날씨 스캔 뒤 날씨 카드에): 낮=해·밤=달, 구름 양만큼 구름, 비·눈·뇌우·안개
+function skySVG(st){
+  const T = st.t, day = st.day, cl = clamp(st.cloud ?? 30, 0, 100), dark = T === 'rain' || T === 'storm';
+  const sun = day ? `<circle cx="15" cy="14" r="7" fill="#f2b632"/><g stroke="#f2b632" stroke-width="2" stroke-linecap="round">${[0, 45, 90, 135, 180, 225, 270, 315].map(a => { const r = a * Math.PI / 180; return `<line x1="${(15 + Math.cos(r) * 9.5).toFixed(1)}" y1="${(14 + Math.sin(r) * 9.5).toFixed(1)}" x2="${(15 + Math.cos(r) * 12).toFixed(1)}" y2="${(14 + Math.sin(r) * 12).toFixed(1)}"/>`; }).join('')}</g>`
+    : `<path d="M19 5a9 9 0 1 0 6 15 7 7 0 0 1-6-15z" fill="#f3e6a6" stroke="#c9b65a" stroke-width="1"/><circle cx="7" cy="6" r="1" fill="#f3e6a6"/><circle cx="4" cy="15" r=".8" fill="#f3e6a6"/>`;
+  const cloud = (x, y, s, c) => `<path transform="translate(${x} ${y}) scale(${s})" d="M6 18h18a5 5 0 0 0 0-10 7 7 0 0 0-13-2 5 5 0 0 0-5 12z" fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="1"/>`;
+  const cc = dark ? '#8f98a3' : day ? '#ffffff' : '#c3c8d0';
+  let body = '';
+  if (T === 'fog') body = `${day ? sun : ''}<g stroke="#9aa3ab" stroke-width="2.4" stroke-linecap="round" opacity=".95"><line x1="5" y1="22" x2="35" y2="22"/><line x1="9" y1="28" x2="31" y2="28"/><line x1="5" y1="34" x2="29" y2="34"/></g>`;
+  else {
+    const show = T !== 'clear' && cl >= 15;
+    body = (cl < 85 || T === 'clear' ? sun : '') + (show ? (cl < 45 ? cloud(14, 10, 0.85, cc) : cl < 85 ? cloud(8, 6, 1.15, cc) : cloud(2, 2, 1.4, cc)) : '');
+    if (T === 'rain' || T === 'storm') body += `<g stroke="#3f7fd0" stroke-width="2" stroke-linecap="round">${[10, 17, 24, 31].slice(0, st.lv > 0.6 ? 4 : st.lv > 0.3 ? 3 : 2).map((x, i) => `<line x1="${x}" y1="${31 + (i % 2) * 2}" x2="${x - 3}" y2="${37 + (i % 2) * 2}"/>`).join('')}</g>`;
+    if (T === 'snow') body += `<g fill="#9fb6d6">${[10, 18, 26, 33].slice(0, st.lv > 0.6 ? 4 : st.lv > 0.3 ? 3 : 2).map((x, i) => `<circle cx="${x}" cy="${33 + (i % 2) * 3}" r="2"/>`).join('')}</g>`;
+    if (T === 'storm') body += `<path d="M21 26l-5 8h4l-3 7 8-10h-4l3-5z" fill="#f2c230" stroke="#a37a00" stroke-width=".6"/>`;
+  }
+  const word = `${SKY_WORD[T] || ''}`, sub = `${day ? '낮' : '밤'}${T !== 'fog' ? ` · 구름 ${Math.round(cl)}%` : ''}`;
+  return `<div class="skyi" title="${word} · ${sub}"><svg viewBox="0 0 40 42" width="38" height="40" aria-hidden="true"><rect x="0" y="0" width="40" height="42" rx="9" fill="${day ? (dark ? '#c9d2dc' : '#dcecfb') : '#26324f'}"/>${body}</svg><span>${word}<br><small>${sub}</small></span></div>`;
+}
 function drawSky(g, w, groundY){
   const st = skyState(), T = st.t, night = !st.day, wet = T === 'rain' || T === 'storm';
   const dim = T === 'storm' ? 0.8 : wet ? 0.6 : T === 'snow' ? 0.45 : T === 'fog' ? 0.5 : T === 'cloudy' ? 0.5 : T === 'partly' ? 0.15 : T === 'none' ? 0.1 : 0;
