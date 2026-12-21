@@ -571,7 +571,9 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
     <input type="range" id="rhoS" min="-10" max="10" step="0.5" style="width:100%">
     <div class="row" style="justify-content:space-between;font-size:11px;color:var(--ink2);margin:-2px 2px 8px"><span>◀ 가벼움 (덥고 습함)</span><span>무거움 (춥고 맑음) ▶</span></div>
     <div class="rhoChips" id="rhoChips"></div>
-    <div class="row" style="align-items:center;gap:8px;margin:10px 0 4px"><label for="rhoT" style="font-size:13px;font-weight:700;white-space:nowrap">현장 기온으로 계산</label><input id="rhoT" type="number" inputmode="decimal" placeholder="°C" style="width:70px;padding:7px;border:1px solid var(--line,#ccc);border-radius:9px;font-size:15px"><button class="btn" id="rhoTGo" type="button">계산</button></div>
+    <div style="font-size:13px;font-weight:700;margin:10px 0 4px">현장 기온·습도로 계산</div>
+    <div class="row" style="align-items:center;gap:6px;margin:0 0 4px"><input id="rhoT" type="number" inputmode="decimal" placeholder="기온" style="width:74px;padding:7px;border:1px solid var(--line,#ccc);border-radius:9px;font-size:15px"><span style="font-size:13px">°C</span><input id="rhoH" type="number" inputmode="numeric" min="0" max="100" placeholder="습도" style="width:74px;padding:7px;border:1px solid var(--line,#ccc);border-radius:9px;font-size:15px;margin-left:6px"><span style="font-size:13px">%</span><span class="grow"></span><button class="btn" id="rhoTGo" type="button">계산</button></div>
+    <p class="hint" id="rhoTHint" style="margin:0 0 4px;font-size:11.5px"></p>
     <p class="hint" id="rhoNote" style="margin:4px 0 10px"></p>
     <div class="row"><button class="btn red grow" id="rhoOk" type="button">적용</button><button class="btn grow" id="rhoScanBack" type="button">스캔 값</button><button class="btn grow" id="rhoOff" type="button">반영 끄기</button></div>
     <button class="btn" id="rhoCancel" type="button" style="width:100%;margin-top:8px">닫기</button>
@@ -1694,7 +1696,9 @@ function rhoShow(){
   $('rhoChips').querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === v));
 }
 function openRho(){
-  rhoPct0 = S.rho ? Math.round(rhoPct() * 2) / 2 : 0; $('rhoS').value = rhoPct0; $('rhoT').value = '';
+  rhoPct0 = S.rho ? Math.round(rhoPct() * 2) / 2 : 0; $('rhoS').value = rhoPct0; $('rhoT').value = ''; $('rhoH').value = '';
+  $('rhoT').placeholder = S.wx && S.wx.t != null ? `${Math.round(S.wx.t)}` : `${S.tempC ?? 15}`; $('rhoH').placeholder = S.wx && S.wx.rh != null ? `${Math.round(S.wx.rh)}` : '60';
+  $('rhoTHint').textContent = '하나만 넣어도 됩니다. 비운 칸은 ' + (S.wx ? '날씨 스캔 값' : '기본값(15°C·60%)') + '을 씁니다. 습도가 높을수록 공기가 조금 가벼워집니다.';
   $('rhoChips').innerHTML = RHO_CHIPS.map(([v, a, b]) => `<button type="button" data-v="${v}"><b>${a}</b>${b} · ${v > 0 ? '+' : ''}${v}%</button>`).join('');
   $('rhoScanBack').hidden = !S.rhoScan; $('rhoOff').hidden = !S.rho;
   $('rhoNote').textContent = S.rhoScan ? `날씨 스캔 값: ${S.rhoScan.toFixed(3)} kg/m³ (${((S.rhoScan / RHO0 - 1) * 100).toFixed(1)}%)${S.rhoMan ? ' · 지금은 직접 넣은 값을 씁니다' : ''}` : '날씨 스캔을 하면 기온·기압·습도로 자동 계산됩니다.';
@@ -1704,8 +1708,9 @@ $('wxCard').addEventListener('click', e => { if (e.target.closest('#rhoPill')) {
 $('rhoTab').addEventListener('click', e => { e.stopPropagation(); openRho(); });
 $('rhoS').addEventListener('input', rhoShow);
 $('rhoChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('rhoS').value = b.dataset.v; rhoShow(); } });
-$('rhoTGo').onclick = () => { const t = parseFloat($('rhoT').value); if (!isFinite(t)) return toast('기온을 숫자로 넣어 주세요');
-  const r = airDensity(S.wx && S.wx.ps ? S.wx.ps : S.pressure, t, S.wx && S.wx.rh != null ? S.wx.rh : 60); $('rhoS').value = clamp(Math.round((r / RHO0 - 1) * 200) / 2, -10, 10); rhoShow(); };
+$('rhoTGo').onclick = () => { const t0 = parseFloat($('rhoT').value), h0 = parseFloat($('rhoH').value); if (!isFinite(t0) && !isFinite(h0)) return toast('기온이나 습도를 숫자로 넣어 주세요');
+  const t = isFinite(t0) ? t0 : (S.wx && S.wx.t != null ? S.wx.t : (S.tempC ?? 15)), h = isFinite(h0) ? clamp(h0, 0, 100) : (S.wx && S.wx.rh != null ? S.wx.rh : 60);
+  const r = airDensity(S.wx && S.wx.ps ? S.wx.ps : S.pressure, t, h); $('rhoTHint').textContent = `${fmt(t, 0)}°C · 습도 ${Math.round(h)}% → ${r.toFixed(3)} kg/m³`; $('rhoS').value = clamp(Math.round((r / RHO0 - 1) * 200) / 2, -10, 10); rhoShow(); };
 const rhoDone = msg => { $('vRho').hidden = true; saveS(); syncSliders(); renderWxCard(); draw(); toast(msg); };
 $('rhoOk').onclick = () => { const v = +$('rhoS').value; S.rho = RHO0 * (1 + v / 100); S.rhoMan = true; rhoDone(`공기밀도 ${v > 0 ? '+' : ''}${v.toFixed(1)}% 적용 — 누르는·올리는 바람 칸에 함께 반영됩니다`); };
 $('rhoScanBack').onclick = () => { S.rho = S.rhoScan; S.rhoMan = false; rhoDone('날씨 스캔 공기밀도로 되돌렸습니다'); };
