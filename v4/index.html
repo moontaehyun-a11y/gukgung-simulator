@@ -412,13 +412,14 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <h4>바람 보기 · 저장</h4>
       <ul>
         <li><b>📍 날씨 스캔</b>으로 지금 바람을 읽으면 흐름선이 보입니다 (파랑 = 약해짐, 주황 = 세짐).</li>
-        <li><b>🧊 3D 보기</b>로 지형과 풍기를 입체로 봅니다.</li>
+        <li><b>🧊 3D 보기</b>로 지형과 풍기를 입체로 봅니다. 오른쪽 위 <b>🏹 화살 날아가는 모습</b>을 누르면 쏜 사람 시점에서 화살이 사대부터 과녁까지 천천히 날아가며, 바람에 밀려 휘는 길과 꼬리를 보여 줍니다.</li>
         <li><b>표잡기에 지형 반영</b>을 켜 두면 후찰풍세의 표에 지형 바람이 들어갑니다.</li>
-        <li><b>💾 활터 이름으로 저장</b>해 두면, 그 활터에서 앱을 켜거나 날씨 스캔할 때 불러올지 묻습니다.</li>
+        <li><b>💾 활터 이름으로 저장</b>해 두면, 그 활터에서 앱을 켜거나 날씨 스캔할 때 불러올지 묻습니다. 저장할 때 <b>활터 좌표</b>도 함께 남습니다 (날씨 스캔한 자리, 없으면 <b>📍 지금 위치로</b>).</li>
+        <li><b>📂 저장한 지형</b>에서 활터마다 <b>공유</b>를 누르면 링크로 보낼 수 있습니다 (이름·좌표·지형지물이 함께). 받은 쪽은 링크를 열거나 <b>📥 공유받은 지형 넣기</b>에 붙여 넣으면 됩니다.</li>
       </ul>
     </details></section>
     <section data-i="1" hidden>
-      <div class="gmotto"><b>후찰풍세</b><i>後察風勢</i>그다음에 바람의 기세와 흐름을 살펴라.</div><div class="gdemos"><figure class="gdemo"><video src="guide/h1.mp4" autoplay muted loop playsinline preload="auto" aria-label="처음 한 번: ⚙ → 평소 보는 표 위치를 과녁에 직접 찍어 맞춥니다"></video><figcaption><b>1</b>처음 한 번: ⚙ → 평소 보는 표 위치를 과녁에 직접 찍어 맞춥니다</figcaption></figure><figure class="gdemo"><video src="guide/h2.mp4" autoplay muted loop playsinline preload="auto" aria-label="📍 날씨 스캔 → 오늘의 표가 옮겨지고, 현장 바람이 다른지 묻습니다"></video><figcaption><b>2</b>📍 날씨 스캔 → 오늘의 표가 옮겨지고, 현장 바람이 다른지 묻습니다</figcaption></figure><figure class="gdemo"><video src="guide/h3.mp4" autoplay muted loop playsinline preload="auto" aria-label="☝ 직접: 가장자리 바람 버튼으로 바람을 맞춥니다"></video><figcaption><b>3</b>☝ 직접: 가장자리 바람 버튼으로 바람을 맞춥니다</figcaption></figure></div><details class="gmore"><summary>글로 자세히 보기</summary>
+      <div class="gmotto"><b>후찰풍세</b><i>後察風勢</i>그다음에 바람의 기세와 흐름을 살펴라.</div><div class="gdemos"><figure class="gdemo"><video src="guide/h1.mp4" autoplay muted loop playsinline preload="auto" aria-label="처음 한 번: ⚙ → 평소 보는 표 위치를 과녁에 직접 찍어 맞춥니다"></video><figcaption><b>1</b>처음 한 번: ⚙ → 평소 보는 표 위치를 과녁에 직접 찍어 맞춥니다</figcaption></figure><figure class="gdemo"><video src="guide/h2.mp4" autoplay muted loop playsinline preload="auto" aria-label="📍 날씨 스캔 → 오늘의 표가 옮겨지고, 현장 바람이 다른지 묻습니다"></video><figcaption><b>2</b>📍 날씨 스캔 → 오늘의 표가 옮겨지고, 현장 바람이 다른지 묻습니다</figcaption></figure><figure class="gdemo"><video src="guide/h3.mp4" autoplay muted loop playsinline preload="auto" aria-label="☝ 직접: 가장자리 바람 버튼으로 바람을 맞춥니다"></video><figcaption><b>3</b>가장자리 바람 버튼으로 바람 세기를 맞춥니다 · 풍향은 🚩 깃발로</figcaption></figure></div><details class="gmore"><summary>글로 자세히 보기</summary>
       <p style="font-size:14px;line-height:1.55;margin:0 0 4px">오늘의 바람·기압·공기밀도로 과녁 위 어디를 보고 쏠지(오늘의 표)를 보여 줍니다.</p>
       <h4>처음 한 번</h4>
       <ol>
@@ -428,12 +429,22 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
       <h4>활터에서</h4>
       <ul>
         <li><b>📍 날씨 스캔</b>: 지금 위치와 과녁 방향을 정하면 바람·기압·공기밀도를 읽어 과녁 위에 오늘의 표를 그립니다.</li>
-        <li>위 상태줄에 <b>고기압·저기압·평기압</b>과 <b>공기밀도</b>가 나옵니다. 아래 글로 바람 상황을 풀어 줍니다.</li>
-        <li>상태줄의 <b>공기밀도 ✎</b>를 누르면 공기밀도를 <b>직접 넣을 수</b> 있습니다. 한겨울·쌀쌀함·보통·따뜻함·한여름 중에 고르거나, 현장 기온을 넣어 계산합니다. 직접 넣은 값에는 ✋가 붙고, <b>스캔 값</b>으로 되돌리거나 <b>반영 끄기</b>로 뺄 수 있습니다.</li>
+        <li>날씨 스캔은 여러 날씨 모델의 풍향을 평균해서 읽습니다. 모델끼리 많이 다르거나 바람이 약하면 <b>⚠ 풍향 불확실</b>이 뜹니다 → <b>🚩 깃발</b>로 확인하세요.</li>
+        <li>위 상태줄: <b>고기압·저기압·평기압</b>, <b>공기밀도</b>, <b>날씨 그림</b>(낮·밤, 구름, 비·눈·뇌우·안개 — 낮·밤은 지금 시각 기준), <b>🌡 기온 · 💧 습도 · 기압</b>, 바람 화살표와 세기. 아래 글로 바람 상황을 풀어 줍니다.</li>
+        <li>과녁 왼쪽 아래 <b>🌡 공기밀도</b> 탭(또는 상태줄의 <b>공기밀도 ✎</b>)을 누르면 공기밀도를 <b>직접 넣을 수</b> 있습니다. 한겨울·쌀쌀함·보통·따뜻함·한여름 중에 고르거나, 현장 <b>기온·습도</b>를 넣어 계산합니다 (하나만 넣어도 됨). 직접 넣은 값에는 ✋가 붙고, <b>스캔 값</b>으로 되돌리거나 <b>반영 끄기</b>로 뺄 수 있습니다.</li>
         <li><b>⬇ 누르는 바람 · ⬆ 올리는 바람</b> 버튼의 칸 수 = 날씨 스캔(주변 대비 기압 차 + 공기밀도)이 자동으로 정한 칸 + 내가 누른 칸입니다. 스캔하면 자동 값이 바로 버튼에 들어가고, 현장 느낌대로 한 칸씩 더하거나 뺍니다. 새로 스캔하면 내 조정은 0에서 다시 시작합니다.</li>
-        <li><b>☝ 직접</b>: 화면 가장자리 바람 버튼으로 맞바람·순바람·좌우 바람을 직접 맞춥니다. 현장 바람이 예보와 다를 때 씁니다.</li>
+        <li><b>🚩 깃발</b>: 사대에서 과녁을 보고 <b>풍기가 날리는 쪽</b>을 누르면, 풍향은 깃발대로·세기는 스캔 값대로 넣습니다. 넣을 때마다 그 활터에서 <b>바람이 스캔보다 얼마나 꺾여 부는지</b> 배워, 2번째부터 다음 스캔 풍향을 자동으로 돌려 줍니다.</li>
+        <li><b>상하좌우 바람 버튼</b>: 맞바람·뒷바람·좌우 바람 세기를 한 칸(0.2 m/s)씩 고칩니다. 누르는 동안 바람 징후(나뭇잎·깃발 모양 등)가 아래 안내 칸에 뜹니다.</li>
+        <li><b>☝ 직접</b>: 과녁 위에 오늘 표를 손가락으로 직접 놓으면, 그 자리에 맞는 바람을 거꾸로 계산해 넣습니다.</li>
         <li><b>〰 안내선</b>: 표 둘레에 안내 고리를 보여 줍니다.</li>
         <li><b>🧹 날씨 지우기</b>: 읽은 날씨를 지우고 처음 상태로 돌립니다.</li>
+      </ul>
+      <h4>⚙ 개인 기준의 바람 간격</h4>
+      <ul>
+        <li><b>좌우·앞뒤</b>: 바람 1 m/s에 표를 옆·위아래로 얼마나 옮길지.</li>
+        <li><b>뒤 대각 · 앞 대각</b>: 비스듬히 부는 바람에 옆으로 <b>더 밀리는</b> 정도 (기본 40%).</li>
+        <li><b>누르는·올리는</b>: 누르는·올리는 바람 1칸마다 옆으로 <b>더 밀리는</b> 정도 (기본 12%/칸). 높이 뜬 화살이 위쪽의 센 바람을 맞고, 기류가 경로를 흔들기 때문입니다.</li>
+        <li>안내선 모양도 이 값들대로 대각 쪽이 넓어집니다.</li>
       </ul>
     </details></section>
     <section data-i="2" hidden>
@@ -2478,8 +2489,8 @@ window.afterIntro = (fn, ms) => { const run = () => setTimeout(fn, ms || 0); if 
   const step2 = () => spot({ el: $('wxBtn'), title: '현재 장소의 날씨를 자동스캔하세요',
     body: '<b>📍 날씨 스캔</b>을 누르면 지금 있는 곳의 기압과 바람을 읽어 와서 표에 바로 넣습니다.',
     go: '📍 날씨 스캔', onGo: () => { chain = 2; $('wxBtn').click(); }, onLater: () => { chain = 0; } });
-  const step3 = () => spot({ els: ['nU', 'nD', 'nL', 'nR'].map($), title: '현장과 다르면 바람 버튼으로',
-    body: '날씨가 들어갔습니다. 현장 실제 바람과 다르면 화면 <b>상하좌우의 바람 버튼</b>을 눌러 바람 위치를 고치세요.<br>바람이 불어오는 쪽 버튼을 누르면 됩니다.',
+  const step3 = () => spot({ els: ['nU', 'nD', 'nL', 'nR', 'flagBtn'].map($), title: '현장과 다르면 깃발·바람 버튼으로',
+    body: '날씨가 들어갔습니다. 풍향이 현장과 다르면 아래 <b>🚩 깃발</b>로 풍기가 날리는 쪽을 누르세요 (넣을수록 이 활터 바람 꺾임을 배웁니다).<br>세기는 화면 <b>상하좌우의 바람 버튼</b>으로, 바람이 불어오는 쪽 버튼을 누르면 됩니다.',
     go: '알겠어요', later: '' });
   window.showTut = () => { chain = 0; try { localStorage.removeItem('gukgung3-wxtut'); } catch (e) {} step1(); };
   window.tutAfterPers = () => { if (chain === 1) { chain = 0; if (S.wx) return; setTimeout(() => { if (T.hidden && !S.wx) step2(); }, 350); } };   // 선찰지형 등에서 이미 날씨를 읽었으면 날씨 스캔 안내는 건너뛴다
@@ -2491,29 +2502,12 @@ window.afterIntro = (fn, ms) => { const run = () => setTimeout(fn, ms || 0); if 
     if (seenWx) return false;
     try { localStorage.setItem('gukgung3-wxtut', '1'); } catch (e) {}
     clearTimeout(toast.t); $('toast').classList.remove('on');
-    spot({ el: $('wxCard'), title: '왼쪽 위 날씨 칸 보는 법',
-      body: '<b>고기압 · 저기압 · 평기압</b> 주변 지역보다 기압이 높은지 낮은지<br><b>화살표 · 바람</b> 활터 기준 바람 방향과 세기<br>날씨와 공기 밀도는 아래 안내 칸에서 말로 알려 줍니다.<br>이 값들로 표가 저절로 움직입니다.',
+    spot({ el: $('wxCard'), title: '위쪽 날씨 칸 보는 법',
+      body: '<b>고기압 · 저기압 · 평기압</b> 주변 지역보다 기압이 높은지 낮은지<br><b>공기밀도</b> 누르면 직접 넣기 (과녁 왼쪽 아래 <b>🌡 공기밀도</b>도 같음)<br><b>날씨 그림</b> 낮·밤, 구름, 비·눈<br><b>🌡 기온 · 💧 습도 · 기압</b><br><b>화살표 · 바람</b> 활터 기준 바람 방향과 세기<br>이 값들로 표가 저절로 움직입니다.',
       go: '알겠어요', later: '', onGo: () => window.showAsk && window.showAsk() });
     return true;
   };
-  // 🎯 표 테스트: 테스트로 쏴서 표가 맞는지 점검하는 방법을 차례로 짚어 준다
-  const anchor = (x, y, w, h) => { let d = $('tAnchor'); if (!d) { d = document.createElement('div'); d.id = 'tAnchor'; d.style.cssText = 'position:fixed;pointer-events:none'; document.body.appendChild(d); } Object.assign(d.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' }); return d; };
-  window.startTest = () => {
-    if (!view) return;
-    const r = cv.getBoundingClientRect(), a = aim();
-    const aimEl = () => anchor(r.left + view.X(a.z) - 30, r.top + view.Y(a.y) - 30, 60, 60);
-    const faceEl = () => anchor(r.left + view.X(-TW / 2), r.top + view.Y(TH), TW * view.s, TH * view.s);
-    const t1 = () => spot({ el: aimEl(), title: '테스트로 화살을 쏴서 표가 맞는지 점검하세요',
-      body: '① 지금 화면의 <b>오늘 표</b>(빨간 십자)를 겨냥해서 <b>2~3발</b> 쏴 보세요.<br>날씨를 읽었다면 기압·바람·공기 밀도가 이미 들어간 표입니다.',
-      go: '다음', later: '그만', onGo: t2 });
-    const t2 = () => spot({ el: faceEl(), title: '맞은 자리를 길게 누르세요',
-      body: '② 화살이 맞은 자리를 과녁에서 <b>손가락으로 길게</b> 누르면 기록됩니다.<br>과녁을 벗어난 화살은 습사 기록표 칸을 꾹 눌러 크게 띄운 뒤 빠진 쪽에 놓으세요.',
-      go: '다음', later: '그만', onGo: t3 });
-    const t3 = () => spot({ els: ['nU', 'nD', 'nL', 'nR'].map($), title: '몰린 쪽을 보고 고치세요',
-      body: '③ 화살이 한쪽으로 몰리면 앱이 <b>간격 보정</b>을 제안합니다. 기준표 자리는 그대로 두고 바람·기압 간격만 맞춥니다.<br>오늘 바람 탓이면 이 <b>상하좌우 바람 버튼</b>으로 바람을 고치세요.',
-      go: '시작하기', later: '' , onGo: () => toast('오늘 표를 겨냥해 2~3발 쏘고, 맞은 자리를 길게 누르세요') });
-    t1();
-  };
+  // (🎯 표 테스트 안내는 표 테스트 기능과 함께 없앰)
   window.spotEl = o => spot(o);
   window.spotWind = (title, body) => spot({ els: ['nU', 'nD', 'nL', 'nR'].map($), title, body, go: '알겠어요', later: '' });
   $('persBtn').addEventListener('click', () => { if (!T.hidden && cur && cur.el === $('persBtn')) hide(); });
