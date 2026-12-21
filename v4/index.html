@@ -1002,9 +1002,19 @@ $('guideBtn').onclick = () => { guide = !guide; try { localStorage.setItem('gukg
 const lerpC = (a, b, k) => `rgb(${a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(',')})`;
 // ---------- 실제 날씨 그림 (기상 코드 WMO: 맑음·구름·안개·비·눈·뇌우) ----------
 // 날씨를 읽기 전(직접 맞출 때)은 옅은 구름 낀 보통 하늘
+// 낮·밤은 스캔한 때가 아니라 '지금' 해의 높이로 정한다 (활터 좌표, 없으면 서울). 해가 지평선 아래(-0.8°)면 밤
+function sunAlt(lat, lon, t = Date.now()){
+  const r = Math.PI / 180, d = t / 86400000 + 2440587.5 - 2451545, g = (357.529 + 0.98560028 * d) * r, q = 280.459 + 0.98564736 * d;
+  const L = (q + 1.915 * Math.sin(g) + 0.020 * Math.sin(2 * g)) * r, e = (23.439 - 0.00000036 * d) * r;
+  const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)), dec = Math.asin(Math.sin(e) * Math.sin(L));
+  const ha = ((280.46061837 + 360.98564736629 * d + lon) * r) - ra;
+  return Math.asin(Math.sin(lat * r) * Math.sin(dec) + Math.cos(lat * r) * Math.cos(dec) * Math.cos(ha)) / r;
+}
+setInterval(() => { if (document.hidden) return; try { renderWxCard(); draw(); } catch (e) {} }, 300000);   // 앱을 켜 둔 채 해가 지거나 떠도 하늘이 바뀌게
+const isDayNow = () => { const p = (S.site && S.site.lat != null) ? S.site : (window.__pos || { lat: 37.57, lon: 126.98 }); return sunAlt(p.lat, p.lon) > -0.8; };
 function skyState(){
-  const k = S.sky; if (!k) return { t: 'none', lv: 0, cloud: 30, day: true };
-  const c = k.code, day = k.day !== 0;
+  const k = S.sky; if (!k) return { t: 'none', lv: 0, cloud: 30, day: isDayNow() };
+  const c = k.code, day = isDayNow();
   let t = 'clear', lv = 0;
   if (c === 0) t = 'clear'; else if (c <= 2) t = 'partly'; else if (c === 3) t = 'cloudy';
   else if (c === 45 || c === 48) t = 'fog';
