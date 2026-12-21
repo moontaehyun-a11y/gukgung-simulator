@@ -168,7 +168,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
 .missb{position:absolute;left:50%;top:3px;transform:translateX(-50%);background:#d9901a;color:#fff;font-size:9.5px;font-weight:800;padding:1px 4px;border-radius:4px;letter-spacing:.3px;pointer-events:none}
 #sjSum small{font-size:11px;color:var(--ink2)}
 .sjt td.c{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-.windsign{position:absolute;left:50%;top:64px;transform:translateX(-50%);z-index:5;background:rgba(31,28,24,.86);color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;line-height:1.45;text-align:center;width:max-content;max-width:min(330px,calc(100% - 140px));pointer-events:none;opacity:0;transition:opacity .18s}
+.windsign{position:absolute;left:50%;top:64px;box-shadow:0 4px 14px rgba(0,0,0,.25);transform:translateX(-50%);z-index:5;background:rgba(31,28,24,.86);color:#fff;border-radius:12px;padding:8px 14px;font-size:13px;line-height:1.45;text-align:center;width:max-content;max-width:calc(100% - 24px);pointer-events:none;opacity:0;transition:opacity .18s}
 .windsign.on{opacity:1}
 .windsign b{font-size:15px}
 .windsign small{display:block;color:#e8dfcf;font-size:12px;margin-top:2px}
@@ -1160,7 +1160,11 @@ let signT = null; const SIGN_MS = 4500;   // 바람 징후 창이 떠 있는 시
 function showWindSign(label, v){
   const s = WIND_SIGNS.find(x => v < x[0]), el = $('windSign');
   el.innerHTML = `<b>${label} ${fmt(v)} m/s · ${s[1]}</b><small>${s[2]}</small>`;
-  el.hidden = false; requestAnimationFrame(() => el.classList.add('on'));
+  el.hidden = false;
+  // 과녁을 가리지 않게: 아래 브리핑 판 위에 겹쳐 띄운다 (판 맨 위에 맞춤)
+  { const st = el.offsetParent ? el.offsetParent.getBoundingClientRect() : { top: 0 }, pa = $('pAim').getBoundingClientRect();
+    if (pa.height) el.style.top = `${Math.round(pa.top - st.top + 2)}px`; }
+  requestAnimationFrame(() => el.classList.add('on'));
   clearTimeout(signT); signT = setTimeout(() => { el.classList.remove('on'); setTimeout(() => { if (!el.classList.contains('on')) el.hidden = true; }, 200); }, SIGN_MS);
 }
 const WMAX = 15;   // 바람 세기 한도 (m/s)
