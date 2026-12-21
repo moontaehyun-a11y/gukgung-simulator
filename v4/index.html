@@ -3335,7 +3335,7 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
     if ($('vTer').hidden) return;
     window.showMotto && window.showMotto('선찰지형', true);
     const D0 = loadAll()[site().key], empty = !(D0 && D0.features && D0.features.length);
-    if (empty) $('vTerIntro').hidden = false;   // 아직 그린 게 없으면 그릴지 묻는다
+    void empty;   // (진입할 때 '그릴지 건너뛸지' 묻던 안내 창은 없앰)
     // 저장해 둔 활터 지형이 있으면: 지금 위치를 읽어 그 활터(1.5 km 안)에 있으면 불러올지 묻는다
     if (libAll().some(e => e.lat != null) && navigator.geolocation) navigator.geolocation.getCurrentPosition(p => {
       const pos = { lat: p.coords.latitude, lon: p.coords.longitude };
@@ -3343,7 +3343,6 @@ const ROT = { building: 1 };   // 각도를 틀 수 있는 것 (벽)
       const wasIntro = !$('vTerIntro').hidden;
       window.askTerrain((asked, loaded) => {
         if (!asked) return;   // 근처에 저장된 지형이 없거나 이미 같은 배치
-        const D1 = loadAll()[site().key]; if (!loaded && wasIntro && !(D1 && D1.features && D1.features.length)) $('vTerIntro').hidden = false;
       }, { pos, title: '이미 저장된 지형 정보가 있습니다. 불러올까요?' });
       if (!$('vTerAsk').hidden) $('vTerIntro').hidden = true;   // 불러오기 질문이 떴으면 그리기 선택창은 잠시 접는다
     }, () => {}, { enableHighAccuracy: false, timeout: 9000, maximumAge: 600000 });
