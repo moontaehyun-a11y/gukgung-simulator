@@ -105,7 +105,7 @@ input[type=range]{width:100%;height:28px;accent-color:var(--ink);background:tran
 /* 갤럭시(삼성 인터넷·Chrome) 다크 모드: '어두운 화면을 지원하는 페이지'로 알려 휴대폰이 강제로 검게 칠하지 않게 하고, 실제로는 늘 밝은 화면을 그린다 */
 @media (prefers-color-scheme:dark){:root{--paper:#f3efe6;--ink:#211c18}html,body{background:#f3efe6;color:#211c18}body *{color-scheme:light}#pg2,#pg3{background-color:#f3efe6;color:#211c18}}
 .nudge b{font-size:10.5px;font-weight:800}
-.nudge.pn{width:50px;min-height:46px;font-size:12.5px}.nudge.pn b{font-size:9.5px}#pDn{color:#b5651d}#pUp{color:#2f5f8f}
+.nudge.pn{width:50px;min-height:46px;font-size:12.5px}.nudge.pn b{font-size:9.5px}#pDn{color:#b5651d}#pUp{color:#2f5f8f}#rhoTab{color:#5b4a8a}#rhoTab small{font-weight:800}
 .nudge small{font-size:9.5px;color:var(--ink2);font-weight:700;min-height:1em}
 .nudge:active{background:rgba(33,28,24,.85);color:#fff}.nudge:active small{color:#ddd}
 #v3d{position:fixed;inset:0;z-index:60;background:#cfdde6}
@@ -503,6 +503,7 @@ input[type=text],input:not([type]),textarea,.field{-webkit-user-select:text;user
     <button class="nudge glass" id="nR" data-k="z" data-d="-1" hidden>◀<b>오른쪽<br>바람</b><small id="nRv"></small></button>
     <button class="nudge glass pn" id="pDn" hidden>⬇<b>누르는<br>바람</b><small id="pDnv"></small></button>
     <button class="nudge glass pn" id="pUp" hidden>⬆<b>올리는<br>바람</b><small id="pUpv"></small></button>
+    <button class="nudge glass pn" id="rhoTab" hidden>🌡<b>공기<br>밀도</b><small id="rhoTabv"></small></button>
     <div class="windsign" id="windSign" hidden></div>
     <div class="glass hitask" id="hitAsk" hidden></div>
     <!-- ② 표잡기: 반투명 슬라이더 -->
@@ -1171,7 +1172,7 @@ function nudge(k, d){
 }
 function placeNudges(){
   const show = S.step === 2 && $('vPers').hidden && !basePick;
-  ['nU', 'nD', 'nL', 'nR', 'pDn', 'pUp'].forEach(id => $(id).hidden = !show);
+  ['nU', 'nD', 'nL', 'nR', 'pDn', 'pUp', 'rhoTab'].forEach(id => $(id).hidden = !show);
   if (!show || !view) return;
   // 실제 화면에서 위 카드·아래 판의 자리를 재서, 버튼이 슬라이더 판이나 날씨 카드를 덮지 않게 그 사이에만 둔다
   const st = cv.getBoundingClientRect(), w = st.width;
@@ -1185,6 +1186,8 @@ function placeNudges(){
   $('nR').style.cssText = `right:8px;top:${Math.max(top, midY)}px`;
   $('pDn').style.cssText = `right:8px;top:${by}px`;
   $('pUp').style.cssText = `right:62px;top:${by}px`;
+  $('rhoTab').style.cssText = `left:8px;top:${by}px`;   // 공기밀도: 과녁 왼쪽 아래 (누르는·올리는 바람의 맞은편)
+  { const r = S.rho ? rhoPct() : null; $('rhoTabv').textContent = r == null ? '—' : `${r >= 0 ? '+' : ''}${r.toFixed(1)}%${S.rhoMan ? '✋' : ''}`; }
   const pn = pTotN();
   $('pDnv').textContent = pn > 0 ? `${pn}칸` : ''; $('pUpv').textContent = pn < 0 ? `${-pn}칸` : '';
   const v = S.w;
@@ -1694,6 +1697,7 @@ function openRho(){
   rhoShow(); $('vRho').hidden = false;
 }
 $('wxCard').addEventListener('click', e => { if (e.target.closest('#rhoPill')) { e.stopPropagation(); openRho(); } });
+$('rhoTab').addEventListener('click', e => { e.stopPropagation(); openRho(); });
 $('rhoS').addEventListener('input', rhoShow);
 $('rhoChips').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { $('rhoS').value = b.dataset.v; rhoShow(); } });
 $('rhoTGo').onclick = () => { const t = parseFloat($('rhoT').value); if (!isFinite(t)) return toast('기온을 숫자로 넣어 주세요');
