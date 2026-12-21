@@ -1036,7 +1036,7 @@ function skySVG(st){
     if (T === 'storm') body += `<path d="M21 26l-5 8h4l-3 7 8-10h-4l3-5z" fill="#f2c230" stroke="#a37a00" stroke-width=".6"/>`;
   }
   const word = `${SKY_WORD[T] || ''}`, sub = `${day ? '낮' : '밤'}${T !== 'fog' ? ` · 구름 ${Math.round(cl)}%` : ''}`;
-  return `<div class="skyi" title="${word} · ${sub}"><svg viewBox="0 0 40 42" width="38" height="40" aria-hidden="true"><rect x="0" y="0" width="40" height="42" rx="9" fill="${day ? (dark ? '#c9d2dc' : '#dcecfb') : '#26324f'}"/>${body}</svg><span>${word}<br><small>${sub}</small></span></div>`;
+  return `<div class="skyi" title="${word} · ${sub}"><svg viewBox="0 0 40 42" width="31" height="32" aria-hidden="true"><rect x="0" y="0" width="40" height="42" rx="9" fill="${day ? (dark ? '#c9d2dc' : '#dcecfb') : '#26324f'}"/>${body}</svg><span>${word ? word + '·' : ''}${day ? '낮' : '밤'}</span></div>`;   /* 구름 %는 그림의 구름 크기와 길게 누르면 보이는 설명으로 */
 }
 function drawSky(g, w, groundY){
   const st = skyState(), T = st.t, night = !st.day, wet = T === 'rain' || T === 'storm';
